@@ -4,13 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a241f">
+  <meta name="application-name" content="Ramadan 2027">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ramadan 2027 — Your Ramadan Companion">
+  <meta property="og:description" content="Prayer times, Sehri and Iftar, Quran, duas and worship tools in Bangla and English.">
+  <meta property="og:url" content="https://mhsupto7860.github.io/ramadan-2027/">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://mhsupto7860.github.io/ramadan-2027/">
   <meta name="description" content="Ramadan 2027 — বাংলা ও English-এ ৬৪ জেলার নামাজ, সেহরি-ইফতার, কুরআন, দোয়া ও রমজান ট্র্যাকার।">
   <title>Ramadan 2027 — Your Ramadan Companion</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=8">
+  <link rel="stylesheet" href="./styles.css?v=9">
 </head>
 <body>
+  <a class="skip-link" href="#app">Skip to main content</a>
   <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
   <div class="app-shell">
     <aside class="sidebar">
@@ -50,7 +60,7 @@
         </div>
       </header>
 
-      <main id="app" class="main-content" tabindex="-1">
+      <main id="app" class="main-content" tabindex="-1" aria-label="Main content">
         <div class="loading-screen"><span class="loader"></span><p>Ramadan Companion প্রস্তুত হচ্ছে…</p></div>
       </main>
 
@@ -64,6 +74,7 @@
     </section>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="./app.js?v=8" defer></script>
+  <script src="./time-utils.js?v=9" defer></script>
+  <script src="./app.js?v=9" defer></script>
 </body>
 </html>
