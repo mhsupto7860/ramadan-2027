@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Ramadan 2027 — Your Ramadan Companion",
   "short_name": "Ramadan 2027",
-  "description": "Bangla and English Ramadan companion for prayer times, Quran, duas and worship tracking.",
+  "description": "Bangla and English Ramadan companion for district prayer times, Quran, duas and worship tracking.",
   "lang": "bn",
   "start_url": "./",
   "scope": "./",
@@ -10,7 +10,52 @@
   "background_color": "#071c19",
   "theme_color": "#0a241f",
   "orientation": "portrait-primary",
+  "categories": [
+    "lifestyle",
+    "utilities",
+    "education"
+  ],
   "icons": [
-    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Prayer Times",
+      "short_name": "Prayer",
+      "url": "./?page=prayer",
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any"
+        }
+      ]
+    },
+    {
+      "name": "Ramadan Calendar",
+      "short_name": "Calendar",
+      "url": "./?page=calendar",
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any"
+        }
+      ]
+    },
+    {
+      "name": "Quran Reader",
+      "short_name": "Quran",
+      "url": "./?page=quran",
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any"
+        }
+      ]
+    }
   ]
 }
