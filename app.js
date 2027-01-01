@@ -302,7 +302,7 @@ document.addEventListener("change",e=>{
 document.addEventListener("input",e=>{if(e.target.id==="surah-search")renderSurahList(e.target.value)});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();state.installPrompt=e});
 window.addEventListener("online",()=>toast(isBn()?"ইন্টারনেট সংযোগ ফিরে এসেছে":"You're back online"));
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=6",{updateViaCache:"none"}).catch(e=>console.warn("SW:",e)))}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=7",{updateViaCache:"none"}).catch(e=>console.warn("SW:",e)))}
 setInterval(()=>{
  if(!state.times||!("Notification" in window)||Notification.permission!=="granted")return;
  const now=Date.now(),today=currentDateKey();
