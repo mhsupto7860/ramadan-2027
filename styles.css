@@ -90,3 +90,29 @@ button,input,select{font:inherit}button{cursor:pointer}.ambient{position:fixed;p
  .city-picker .location-prefix{font-size:9px}
  .city-picker select{font-size:11px}
 }
+
+
+/* v7: location selectors live beside each other in the main header */
+.topbar .top-actions{display:flex;align-items:center;gap:10px;min-width:0}
+.topbar .location-picker-group{display:grid;grid-template-columns:repeat(2,minmax(145px,1fr));gap:8px;min-width:300px}
+.topbar .location-select{display:flex;align-items:center;gap:7px;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text)}
+.topbar .location-select .location-prefix{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.topbar .location-select select{flex:1;width:100%;min-width:0;max-width:none;padding:2px 0;border:0;outline:0;background:transparent;color:var(--text);font-size:12px;cursor:pointer}
+.topbar .location-select option{background:var(--panel);color:var(--text)}
+.topbar .utility-actions{display:flex;align-items:center;gap:8px}
+@media(max-width:760px){
+ .topbar{height:auto;min-height:0;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+ .topbar .mobile-brand{display:flex;flex:1 1 100%;min-width:0}
+ .topbar .topbar-left{display:none}
+ .topbar .top-actions{display:grid;width:100%;grid-template-columns:minmax(0,1fr);gap:8px}
+ .topbar .location-picker-group{display:grid;width:100%;min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .topbar .location-select{min-width:0;padding:8px 7px;gap:5px}
+ .topbar .location-select .location-prefix{font-size:10px}
+ .topbar .location-select select{font-size:11px}
+ .topbar .utility-actions{display:flex;justify-content:flex-end}
+}
+@media(max-width:360px){
+ .topbar .location-select{padding:7px 5px;gap:4px}
+ .topbar .location-select .location-prefix{font-size:9px}
+ .topbar .location-select select{font-size:10px}
+}
