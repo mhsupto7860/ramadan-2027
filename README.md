@@ -59,8 +59,8 @@ Browser notifications are best-effort reminders while the app is open and permis
 
 - App preferences, the selected district, Tasbih count and worship-tracker entries are stored in the browser on the current device.
 - There is no account system or application backend.
-- Prayer-time and Qibla requests send the selected district's coordinates to AlAdhan. Quran requests go to AlQuran Cloud.
-- The app does not include an analytics SDK.
+- Prayer-time and Qibla requests send the selected district's coordinates to AlAdhan. Quran requests go to AlQuran Cloud. Web fonts are requested from Google Fonts; system font fallbacks are used if they are unavailable.
+- The app does not include an analytics SDK or advertising tracker.
 
 Clearing site data in the browser will remove locally stored preferences and tracking data.
 
