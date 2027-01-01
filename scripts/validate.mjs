@@ -68,6 +68,12 @@ assert.ok(app.includes("window.RamadanTime.formatPrayerTime"), "The app must use
 assert.ok(app.includes("timeOnly(state.times[field])"), "Reminder calculations must use the original API time.");
 assert.ok(app.includes("window.RamadanTime.parseTime(target)"), "Reminder calculations must validate raw time values.");
 assert.ok(app.includes("displayTime(target)"), "Only the reminder label should use the display formatter.");
+assert.ok(app.includes("function invalidateLocationRequests()"), "Changing districts must invalidate pending requests.");
+assert.ok(app.includes("requestId!==PRAYER_REQUEST_ID"), "Stale prayer-time requests must be ignored.");
+assert.ok(app.includes("requestId!==CALENDAR_REQUEST_ID"), "Stale calendar requests must be ignored.");
+assert.ok(app.includes("requestId!==QIBLA_REQUEST_ID"), "Stale Qibla requests must be ignored.");
+assert.ok(app.includes("surah-index.json"), "The Quran Surah index must be available offline.");
+assert.ok(app.includes("safeText(displayTime(state.times[k]))"), "API-derived prayer times must be escaped before HTML rendering.");
 
 assert.ok(css.includes(":focus-visible"), "Keyboard focus styles are required.");
 assert.ok(css.includes("prefers-reduced-motion"), "Reduced-motion preferences must be respected.");
