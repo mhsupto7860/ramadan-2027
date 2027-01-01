@@ -2,13 +2,13 @@
 
 ## Bangladesh district coordinates
 
-The bilingual district-name and coordinate index in `districts.json` is adapted from:
+The bilingual district-name and coordinate index in `districts.json` is adapted from the source project below. English administrative labels are normalized to current commonly used spellings; the source license remains applicable to the adapted geographic data.
 
 - Project: [iqbalhasandev/bangladesh-geo-json](https://github.com/iqbalhasandev/bangladesh-geo-json)
 - Copyright: Copyright (c) 2026 Iqbal Hasan
 - License: MIT
 
-The dataset is used to populate the 64-district selector and provide approximate coordinates for calculated daily prayer-time lookups. It is not an official Islamic Foundation prayer timetable.
+The dataset is used to populate the 64-district selector and provide approximate coordinates for calculated daily prayer-time lookups. District and division names are checked against current public reference material, including the [Bangladesh Bank December 2026 report](https://www.bb.org.bd/pub/special/sp_special_dec2026_tpo4o9.pdf). Coordinate values remain adapted from the source project. This is not an official Islamic Foundation prayer timetable.
 
 ### MIT License
 
