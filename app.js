@@ -218,7 +218,35 @@ async function loadCalendar(){
 function renderQuran(){return titleBlock("AL-QURAN • RECITATION",t("quran"),t("quranIntro"))+
  '<div class="quran-layout"><div class="panel"><input class="field" id="surah-search" placeholder="'+(isBn()?"সূরা খুঁজুন…":"Search surah…")+'" style="width:100%;margin-bottom:12px"><div class="surah-list" id="surah-list"><div class="empty-state">'+t("loadingQuran")+'</div></div></div><div class="panel"><div class="toolbar" style="justify-content:space-between"><div><h3 id="surah-title" style="margin:0">'+t("chooseSurah")+'</h3><small id="surah-meta" class="muted"></small></div><span class="pill">۞  القرآن</span></div><div id="quran-cache-status" class="small muted" style="margin-top:10px"></div><div id="verses" style="margin-top:12px"><div class="empty-state">'+t("loadingQuran")+'</div></div></div></div>'}
 async function loadSurahs(){
- try{const r=await fetch("https://api.alquran.cloud/v1/surah");if(!r.ok)throw new Error("surah list");const j=await r.json();state.surahs=j.data||[];renderSurahList();await loadSurah(state.surahNumber)}catch(e){console.warn(e);const list=$("#surah-list");if(list)list.innerHTML='<div class="empty-state">'+t("quranUnavailable")+'</div>'}
+ const cacheKey=new URL("./quran-cache/surah-index.json",location.href).href;
+ let j=null,cache=null;
+ try{
+  if("caches" in window)cache=await caches.open("ramadan-quran-cache-v2");
+ }catch(cacheError){console.warn("Quran cache unavailable",cacheError)}
+ try{
+  const response=await fetch("https://api.alquran.cloud/v1/surah");
+  if(!response.ok)throw new Error("Surah index request failed");
+  j=await response.json();
+  if(!j||!Array.isArray(j.data))throw new Error("Invalid Surah index response");
+  if(cache){
+   try{await cache.put(cacheKey,new Response(JSON.stringify(j),{headers:{"Content-Type":"application/json"}}))}
+   catch(cacheError){console.warn("Could not cache Surah index",cacheError)}
+  }
+ }catch(networkError){
+  console.warn("Quran index unavailable online; trying saved index",networkError);
+  try{
+   const saved=cache&&await cache.match(cacheKey);
+   if(saved)j=await saved.json();
+  }catch(cacheError){console.warn("Saved Surah index could not be read",cacheError)}
+ }
+ if(!j||!Array.isArray(j.data)){
+  const list=$("#surah-list");
+  if(list)list.innerHTML='<div class="empty-state">'+t("quranUnavailable")+'</div>';
+  return;
+ }
+ state.surahs=j.data;
+ renderSurahList();
+ await loadSurah(state.surahNumber);
 }
 function renderSurahList(filter=""){
  const list=$("#surah-list");if(!list||!state.surahs)return;
@@ -226,7 +254,8 @@ function renderSurahList(filter=""){
  list.innerHTML=state.surahs.filter(s=>String(s.number).includes(f)||s.englishName.toLowerCase().includes(f)||s.name.includes(f)||s.englishNameTranslation.toLowerCase().includes(f)).map(s=>'<button class="surah-option '+(s.number===state.surahNumber?"active":"")+'" data-surah="'+s.number+'">'+s.number+'. '+safeText(s.englishName)+' <small>'+safeText(s.name)+'</small></button>').join("");
 }
 async function loadSurah(n){
- state.surahNumber=Number(n);renderSurahList($("#surah-search")?$("#surah-search").value:"");
+ const requestId=++SURAH_REQUEST_ID;
+ state.surahNumber=Math.min(114,Math.max(1,Number(n)||1));renderSurahList($("#surah-search")?$("#surah-search").value:"");
  const title=$("#surah-title"),meta=$("#surah-meta"),verses=$("#verses"),cacheStatus=$("#quran-cache-status");if(!verses)return;
  title.textContent=t("loadingQuran");verses.innerHTML='<div class="empty-state"><span class="loader"></span></div>';
  const edition=isBn()?"bn.bengali":"en.sahih",apiUrl="https://api.alquran.cloud/v1/surah/"+n+"/editions/quran-uthmani,"+edition,cacheKey=new URL("./quran-cache/surah-"+n+"-"+edition+".json",location.href).href;
@@ -238,6 +267,7 @@ async function loadSurah(n){
   console.warn("Quran network unavailable; trying saved Surah",e);
   try{const cache=await caches.open("ramadan-quran-cache-v2"),saved=await cache.match(cacheKey);if(saved){j=await saved.json();offline=true;}}catch(cacheError){console.warn(cacheError);}
  }
+ if(requestId!==SURAH_REQUEST_ID)return;
  if(!j||!j.data||!j.data[0]||!j.data[1]){title.textContent=t("quran");verses.innerHTML='<div class="empty-state">'+t("quranUnavailable")+'</div>';return;}
  const ar=j.data[0],tr=j.data[1];title.textContent=ar.englishName+" • "+ar.name;meta.textContent=ar.numberOfAyahs+" "+(isBn()?"আয়াত":"verses")+" · "+ar.revelationType;
  verses.innerHTML=ar.ayahs.map((a,i)=>'<article class="verse-card"><span class="verse-number">'+a.numberInSurah+'</span><div class="arabic" dir="rtl">'+safeText(a.text)+'</div><div class="translation">'+safeText(tr.ayahs[i]?tr.ayahs[i].text:"")+'</div></article>').join("");
@@ -255,8 +285,17 @@ function renderTools(){
  if(state.tool==="qibla")content='<div class="panel" style="text-align:center"><h3>'+t("qiblaDirection")+'</h3><div class="qibla-compass"><div class="qibla-arrow" id="qibla-arrow">↑</div></div><div class="tasbih-count" style="font-size:32px" id="qibla-degree">'+(state.qibla===null?"—":Math.round(state.qibla)+"°")+'</div><p>'+t("qiblaNote")+'</p><button class="primary-btn" id="load-qibla">'+t("load")+'</button></div>';
  return titleBlock("WORSHIP • UTILITIES",t("tools"),t("toolsIntro"))+'<div class="tabs">'+tabs.map(a=>'<button class="tab-btn '+(state.tool===a[0]?"active":"")+'" data-tool="'+a[0]+'">'+a[1]+'</button>').join("")+'</div>'+content;
 }
+function readStoredObject(key){
+ try{
+  const value=JSON.parse(localStorage.getItem(key)||"{}");
+  return value&&typeof value==="object"&&!Array.isArray(value)?value:{};
+ }catch(error){
+  console.warn("Invalid saved data for",key,error);
+  return {};
+ }
+}
 function renderTracker(){
- const tasks=[["fast",t("fast")],["prayers",t("prayersDone")],["quran",t("quranRead")],["charity",t("charity")]],key="ramadan-tracker-"+currentDateKey(),saved=JSON.parse(localStorage.getItem(key)||"{}"),done=tasks.filter(x=>saved[x[0]]).length;
+ const tasks=[["fast",t("fast")],["prayers",t("prayersDone")],["quran",t("quranRead")],["charity",t("charity")]],key="ramadan-tracker-"+currentDateKey(),saved=readStoredObject(key),done=tasks.filter(x=>saved[x[0]]).length;
  return '<div class="panel"><div class="section-row" style="margin-top:0"><h3>'+t("todayTracker")+'</h3><span class="pill">'+done+'/'+tasks.length+'</span></div><div class="progress-track"><span style="width:'+(done/tasks.length*100)+'%"></span></div><p>'+t("progress")+'</p><div class="checklist">'+tasks.map(x=>'<label class="check-item '+(saved[x[0]]?"done":"")+'"><input type="checkbox" data-track="'+x[0]+'" '+(saved[x[0]]?"checked":"")+'><span>'+x[1]+'</span></label>').join("")+'</div><p class="small muted">'+(isBn()?"আপনার অগ্রগতি এই ডিভাইসেই সংরক্ষিত থাকবে।":"Your progress is stored on this device.")+'</p></div>';
 }
 function renderSettings(){
@@ -327,7 +366,7 @@ document.addEventListener("change",e=>{
   state.times=null;state.nextDayTimes=null;state.nextDayAttemptAt=0;state.prayerDate=null;state.calendarData={};
   populateCities();render();return;
  }
- if(e.target.matches("[data-track]")){const key="ramadan-tracker-"+currentDateKey(),saved=JSON.parse(localStorage.getItem(key)||"{}");saved[e.target.dataset.track]=e.target.checked;localStorage.setItem(key,JSON.stringify(saved));const app=$("#app");if(state.page==="tools"&&state.tool==="tracker"){const y=app.scrollTop;app.innerHTML=renderTools();app.scrollTop=y}return}
+ if(e.target.matches("[data-track]")){const key="ramadan-tracker-"+currentDateKey(),saved=readStoredObject(key);saved[e.target.dataset.track]=e.target.checked;localStorage.setItem(key,JSON.stringify(saved));const app=$("#app");if(state.page==="tools"&&state.tool==="tracker"){const y=app.scrollTop;app.innerHTML=renderTools();app.scrollTop=y}return}
 });
 document.addEventListener("input",e=>{if(e.target.id==="surah-search")renderSurahList(e.target.value)});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();state.installPrompt=e});
