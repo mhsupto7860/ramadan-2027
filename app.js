@@ -22,7 +22,9 @@ const DUAS = [
  {title:{bn:"আল্লাহর যিকিরে সাহায্য",en:"Help in remembering Allah"},context:"আবু দাউদ • ১৫২২",ar:"اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",trans:"Allahumma a'inni ala dhikrika wa shukrika wa husni ibadatik",meaning:{bn:"হে আল্লাহ, আপনার যিকির, শুকরিয়া ও সুন্দরভাবে ইবাদত করতে আমাকে সাহায্য করুন।",en:"O Allah, help me to remember You, thank You and worship You in the best manner."}},
  {title:{bn:"ইফতারের সময়ের দোয়া",en:"Supplication at Iftar"},context:"আবু দাউদ • ২৩৫৭",ar:"ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ",trans:"Dhahaba adh-dhama'u wabtallatil-'urooqu wa thabatal-ajru in sha Allah",meaning:{bn:"পিপাসা দূর হলো, শিরা-উপশিরা সিক্ত হলো এবং আল্লাহ চাইলে প্রতিদান নিশ্চিত হলো।",en:"The thirst has gone, the veins are moistened and the reward is confirmed, if Allah wills."}}
 ];
-const state = {lang:localStorage.getItem("ramadan-lang")||"bn",city:localStorage.getItem("ramadan-city")||"Dhaka",start:localStorage.getItem("ramadan-start")||RAMADAN_DEFAULT,theme:localStorage.getItem("ramadan-theme")||"dark",page:"home",tool:"tasbih",times:null,nextDayTimes:null,nextDayLoading:false,nextDayAttemptAt:0,prayerDate:null,calendarData:{},surahs:null,surahNumber:1,tasbih:Number(localStorage.getItem("ramadan-tasbih")||0),qibla:null,installPrompt:null,liveTimer:null,reminderMinutes:Number(localStorage.getItem("ramadan-reminder-minutes")||10)};
+let DISTRICT_INDEX=[];
+let DIVISION_INDEX=[];
+const state = {lang:localStorage.getItem("ramadan-lang")||"bn",city:localStorage.getItem("ramadan-city")||"Dhaka",division:localStorage.getItem("ramadan-division")||"",start:localStorage.getItem("ramadan-start")||RAMADAN_DEFAULT,theme:localStorage.getItem("ramadan-theme")||"dark",page:"home",tool:"tasbih",times:null,nextDayTimes:null,nextDayLoading:false,nextDayAttemptAt:0,prayerDate:null,calendarData:{},surahs:null,surahNumber:1,tasbih:Number(localStorage.getItem("ramadan-tasbih")||0),qibla:null,installPrompt:null,liveTimer:null,reminderMinutes:Number(localStorage.getItem("ramadan-reminder-minutes")||10)};
 const requestedPage=new URLSearchParams(location.search).get("page");
 if(["home","calendar","prayer","quran","duas","tools","settings"].includes(requestedPage))state.page=requestedPage;
 const $ = (s,root=document) => root.querySelector(s);
@@ -45,18 +47,37 @@ const dhakaTimestamp = (iso,hhmm) => {const [y,m,d]=iso.split("-").map(Number);c
 const isRamadanDate = iso => iso>=state.start && iso<=addISODate(state.start,29);
 const parsePrayerDate = d => [String(d.getDate()).padStart(2,"0"),String(d.getMonth()+1).padStart(2,"0"),d.getFullYear()].join("-");
 const setTheme = () => {document.body.dataset.theme=state.theme;$("#theme-toggle").textContent=state.theme==="dark"?"☼":"☾";localStorage.setItem("ramadan-theme",state.theme)};
-function populateCities(){const html=Object.keys(CITIES).map(k=>'<option value="'+k+'">'+safeText(CITIES[k][state.lang])+'</option>').join("");$("#top-city").innerHTML=html;$("#top-city").value=state.city}
+function selectedDistrict(){return DISTRICT_INDEX.find(d=>d.name===state.city)||null;}
+function districtsForUI(division=state.division){return DISTRICT_INDEX.filter(d=>d.division===division);}
+function divisionOptionsHtml(){return DIVISION_INDEX.map(d=>'<option value="'+safeText(d.name)+'">'+safeText(state.lang==="bn"?d.bn_name:d.name)+'</option>').join("");}
+function districtOptionsHtml(division=state.division){return districtsForUI(division).map(d=>'<option value="'+safeText(d.name)+'">'+safeText(state.lang==="bn"?d.bn_name:d.name)+'</option>').join("");}
+function populateCities(){
+ const current=selectedDistrict();if(current)state.division=current.division;
+ if(DIVISION_INDEX.length&&!DIVISION_INDEX.some(d=>d.name===state.division))state.division=DIVISION_INDEX.find(d=>d.name==="Dhaka")?.name||DIVISION_INDEX[0].name;
+ const available=districtsForUI();
+ if(available.length&&!available.some(d=>d.name===state.city))state.city=available[0].name;
+ const divisionHtml=DIVISION_INDEX.length?divisionOptionsHtml():'<option value="">'+(isBn()?"বিভাগ লোড হচ্ছে…":"Loading divisions…")+'</option>';
+ const districtHtml=DISTRICT_INDEX.length?districtOptionsHtml():'<option value="">'+(isBn()?"জেলা লোড হচ্ছে…":"Loading districts…")+'</option>';
+ const topDivision=$("#top-division"),topDistrict=$("#top-city"),settingDivision=$("#setting-division"),settingDistrict=$("#setting-city");
+ if(topDivision){topDivision.innerHTML=divisionHtml;topDivision.value=state.division;}
+ if(topDistrict){topDistrict.innerHTML=districtHtml;topDistrict.value=state.city;}
+ if(settingDivision){settingDivision.innerHTML=divisionHtml;settingDivision.value=state.division;}
+ if(settingDistrict){settingDistrict.innerHTML=districtHtml;settingDistrict.value=state.city;}
+}
 async function loadDistrictIndex(){
  try{
-  const response=await fetch("./districts.json");
-  if(!response.ok)throw new Error("District index unavailable");
+  const response=await fetch("./districts.json");if(!response.ok)throw new Error("District index unavailable");
   const data=await response.json();
-  (data.districts||[]).forEach(d=>{CITIES[d.name]={bn:d.bn_name,en:d.name,lat:d.lat,lon:d.lon};});
-  populateCities();
-  const setting=$("#setting-city");
-  if(setting){setting.innerHTML=Object.keys(CITIES).map(k=>'<option value="'+k+'">'+safeText(CITIES[k][state.lang])+'</option>').join("");setting.value=state.city;}
-  state.times=null;state.nextDayTimes=null;state.nextDayAttemptAt=0;state.prayerDate=null;state.calendarData={};
-  if(["home","prayer","calendar"].includes(state.page))render();
+  DISTRICT_INDEX=(data.districts||[]).filter(d=>Number.isFinite(Number(d.lat))&&Number.isFinite(Number(d.lon)));
+  const divisions=new Map();
+  DISTRICT_INDEX.forEach(d=>{CITIES[d.name]={bn:d.bn_name,en:d.name,lat:Number(d.lat),lon:Number(d.lon)};if(!divisions.has(d.division))divisions.set(d.division,{name:d.division,bn_name:d.division_bn||d.division});});
+  DIVISION_INDEX=[...divisions.values()].sort((a,b)=>a.name.localeCompare(b.name));
+  const saved=selectedDistrict();if(saved)state.division=saved.division;
+  if(!state.division||!DIVISION_INDEX.some(d=>d.name===state.division))state.division=DIVISION_INDEX.find(d=>d.name==="Dhaka")?.name||DIVISION_INDEX[0]?.name||"";
+  if(!saved){const first=districtsForUI().find(d=>d.name==="Dhaka")||districtsForUI()[0];if(first)state.city=first.name;}
+  localStorage.setItem("ramadan-division",state.division);localStorage.setItem("ramadan-city",state.city);
+  populateCities();state.times=null;state.nextDayTimes=null;state.nextDayAttemptAt=0;state.prayerDate=null;state.calendarData={};
+  if(["home","prayer","calendar","settings"].includes(state.page))render();
  }catch(error){console.warn("District list:",error);}
 }
 
@@ -203,7 +224,7 @@ function renderTracker(){
 }
 function renderSettings(){
  return titleBlock("PREFERENCES",t("settings"),t("settingsIntro"))+
- '<div class="settings-grid"><section class="setting-card"><h3>'+t("language")+'</h3><p>বাংলা / English</p><div class="form-field"><select class="field" id="setting-lang" style="width:100%"><option value="bn">বাংলা</option><option value="en">English</option></select></div></section><section class="setting-card"><h3>'+t("city")+'</h3><p>'+(isBn()?"নামাজের সময় ও কিবলার দিকের জন্য আপনার জেলা নির্বাচন করুন।":"Choose your district for prayer times and Qibla direction.")+'</p><div class="form-field"><select class="field" id="setting-city" style="width:100%">'+Object.keys(CITIES).map(k=>'<option value="'+k+'">'+safeText(CITIES[k][state.lang])+'</option>').join("")+'</select></div></section><section class="setting-card"><h3>'+t("startDate")+'</h3><p>'+t("startProvisional")+'</p><div class="form-field"><input class="field" type="date" id="setting-start" value="'+safeText(state.start)+'" style="width:100%"></div></section><section class="setting-card"><h3>'+t("reminders")+'</h3><p>'+t("notificationNote")+'</p><button class="secondary-btn" id="enable-notifications">'+t("enableNotifications")+'</button><div class="form-field"><label>রিমাইন্ডার কত মিনিট আগে / Reminder lead time</label><select class="field" id="reminder-minutes" style="width:100%"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></div></section><section class="setting-card"><h3>'+t("offline")+'</h3><p>'+(isBn()?"হোম স্ক্রিনে যোগ করলে দ্রুত চালু করতে পারবেন। প্রথমবার অনলাইনে খুলুন।":"Add to your home screen for quick access. Open online once first.")+'</p><button class="secondary-btn" id="install-app">'+t("install")+'</button></section><section class="setting-card"><h3>Data & Privacy</h3><p>'+(isBn()?"ব্যক্তিগত ট্র্যাকার ও সেটিংস আপনার ডিভাইসের ব্রাউজারে থাকে।":"Personal tracker and settings stay in this browser on your device.")+'</p><span class="pill">Local storage only</span></section></div><div style="margin-top:18px"><button class="primary-btn" id="save-settings">'+t("save")+'</button></div>';
+ '<div class="settings-grid"><section class="setting-card"><h3>'+t("language")+'</h3><p>বাংলা / English</p><div class="form-field"><select class="field" id="setting-lang" style="width:100%"><option value="bn">বাংলা</option><option value="en">English</option></select></div></section><section class="setting-card"><h3>'+(isBn()?"বিভাগ ও জেলা":"Division & District")+'</h3><p>'+(isBn()?"প্রথমে বিভাগ বাছাই করুন, তারপর সেই বিভাগের জেলা নির্বাচন করুন।":"Choose a division first, then select a district within it.")+'</p><div class="form-field"><label>'+(isBn()?"বিভাগ":"Division")+'</label><select class="field" id="setting-division" style="width:100%">'+divisionOptionsHtml()+'</select></div><div class="form-field"><label>'+(isBn()?"জেলা":"District")+'</label><select class="field" id="setting-city" style="width:100%">'+districtOptionsHtml()+'</select></div></section><section class="setting-card"><h3>'+t("startDate")+'</h3><p>'+t("startProvisional")+'</p><div class="form-field"><input class="field" type="date" id="setting-start" value="'+safeText(state.start)+'" style="width:100%"></div></section><section class="setting-card"><h3>'+t("reminders")+'</h3><p>'+t("notificationNote")+'</p><button class="secondary-btn" id="enable-notifications">'+t("enableNotifications")+'</button><div class="form-field"><label>রিমাইন্ডার কত মিনিট আগে / Reminder lead time</label><select class="field" id="reminder-minutes" style="width:100%"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></div></section><section class="setting-card"><h3>'+t("offline")+'</h3><p>'+(isBn()?"হোম স্ক্রিনে যোগ করলে দ্রুত চালু করতে পারবেন। প্রথমবার অনলাইনে খুলুন।":"Add to your home screen for quick access. Open online once first.")+'</p><button class="secondary-btn" id="install-app">'+t("install")+'</button></section><section class="setting-card"><h3>Data & Privacy</h3><p>'+(isBn()?"ব্যক্তিগত ট্র্যাকার ও সেটিংস আপনার ডিভাইসের ব্রাউজারে থাকে।":"Personal tracker and settings stay in this browser on your device.")+'</p><span class="pill">Local storage only</span></section></div><div style="margin-top:18px"><button class="primary-btn" id="save-settings">'+t("save")+'</button></div>';
 }
 function render(){
  updateLabels();setTheme();
@@ -214,7 +235,7 @@ function render(){
  if(state.page==="home"||state.page==="prayer"){loadPrayerTimes();if(state.times)renderPrayerRows()}
  if(state.page==="calendar")loadCalendar();
  if(state.page==="quran"&&!state.surahs)loadSurahs();else if(state.page==="quran"&&state.surahs){renderSurahList();loadSurah(state.surahNumber)}
- if(state.page==="settings"){$("#setting-lang").value=state.lang;$("#setting-city").value=state.city;const reminder=$("#reminder-minutes");if(reminder)reminder.value=String(state.reminderMinutes||10)}
+ if(state.page==="settings"){$("#setting-lang").value=state.lang;populateCities();const reminder=$("#reminder-minutes");if(reminder)reminder.value=String(state.reminderMinutes||10)}
  if(state.liveTimer){clearInterval(state.liveTimer);state.liveTimer=null;}
  if(state.page==="home"){updateLiveCountdown();state.liveTimer=setInterval(()=>{if(state.prayerDate&&state.prayerDate!==currentDateKey()){state.times=null;state.nextDayTimes=null;state.prayerDate=null;loadPrayerTimes();}updateLiveCountdown();},1000);}
 }
@@ -230,10 +251,10 @@ async function loadQibla(){
 }
 function changePage(page){state.page=page;render();$("#app").focus({preventScroll:true});window.scrollTo({top:0,behavior:"smooth"})}
 function saveSettings(){
- const lang=$("#setting-lang").value,city=$("#setting-city").value,start=$("#setting-start").value,reminderMinutes=Number($("#reminder-minutes")?.value||state.reminderMinutes||10);
+ const lang=$("#setting-lang").value,division=$("#setting-division").value,city=$("#setting-city").value,start=$("#setting-start").value,reminderMinutes=Number($("#reminder-minutes")?.value||state.reminderMinutes||10);
  if(!start){toast("Select a date");return}
- state.lang=lang;state.city=city;state.start=start;state.reminderMinutes=reminderMinutes;state.times=null;state.nextDayTimes=null;state.prayerDate=null;state.calendarData={};
- localStorage.setItem("ramadan-lang",lang);localStorage.setItem("ramadan-city",city);localStorage.setItem("ramadan-start",start);localStorage.setItem("ramadan-reminder-minutes",String(reminderMinutes));render();toast(t("saved"));
+ state.lang=lang;state.division=division;state.city=city;state.start=start;state.reminderMinutes=reminderMinutes;state.times=null;state.nextDayTimes=null;state.prayerDate=null;state.calendarData={};
+ localStorage.setItem("ramadan-lang",lang);localStorage.setItem("ramadan-division",division);localStorage.setItem("ramadan-city",city);localStorage.setItem("ramadan-start",start);localStorage.setItem("ramadan-reminder-minutes",String(reminderMinutes));render();toast(t("saved"));
 }
 async function enableNotifications(){
  if(!("Notification" in window)){toast("Notifications are not supported in this browser");return}
@@ -256,7 +277,19 @@ document.addEventListener("click",e=>{
  const surah=e.target.closest("[data-surah]");if(surah){loadSurah(Number(surah.dataset.surah));return}
 });
 document.addEventListener("change",e=>{
- if(e.target.id==="top-city"){state.city=e.target.value;localStorage.setItem("ramadan-city",state.city);state.times=null;state.nextDayTimes=null;state.prayerDate=null;state.calendarData={};render();return}
+ if(e.target.id==="top-division"||e.target.id==="setting-division"){
+  state.division=e.target.value;const districts=districtsForUI(state.division);
+  state.city=(districts.find(d=>d.name==="Dhaka")||districts[0]||{}).name||"";
+  localStorage.setItem("ramadan-division",state.division);localStorage.setItem("ramadan-city",state.city);
+  state.times=null;state.nextDayTimes=null;state.nextDayAttemptAt=0;state.prayerDate=null;state.calendarData={};
+  populateCities();if(e.target.id==="setting-division"&&state.page==="settings")return;render();return;
+ }
+ if(e.target.id==="top-city"||e.target.id==="setting-city"){
+  state.city=e.target.value;const district=selectedDistrict();if(district)state.division=district.division;
+  localStorage.setItem("ramadan-division",state.division);localStorage.setItem("ramadan-city",state.city);
+  state.times=null;state.nextDayTimes=null;state.nextDayAttemptAt=0;state.prayerDate=null;state.calendarData={};
+  populateCities();if(e.target.id==="setting-city"&&state.page==="settings")return;render();return;
+ }
  if(e.target.matches("[data-track]")){const key="ramadan-tracker-"+currentDateKey(),saved=JSON.parse(localStorage.getItem(key)||"{}");saved[e.target.dataset.track]=e.target.checked;localStorage.setItem(key,JSON.stringify(saved));const app=$("#app");if(state.page==="tools"&&state.tool==="tracker"){const y=app.scrollTop;app.innerHTML=renderTools();app.scrollTop=y}return}
 });
 document.addEventListener("input",e=>{if(e.target.id==="surah-search")renderSurahList(e.target.value)});
