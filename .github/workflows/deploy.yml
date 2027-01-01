@@ -23,19 +23,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Validate app files
-        run: |
-          node --check app.js
-          python -m json.tool manifest.json > /dev/null
-          python -m json.tool districts.json > /dev/null
-          python - <<'PY'
-          import json
-          data = json.load(open('districts.json', encoding='utf-8'))
-          districts = data['districts']
-          assert len(districts) == 64, f'Expected 64 districts, got {len(districts)}'
-          assert len({item['name'] for item in districts}) == 64, 'District names must be unique'
-          print('Validated all 64 Bangladesh districts')
-          PY
+      - name: Run repository checks
+        run: npm run ci
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site artifact
