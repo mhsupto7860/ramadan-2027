@@ -1,0 +1,20 @@
+# Operating systems
+.DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node and test output
+node_modules/
+npm-debug.log*
+*.log
+coverage/
+
+# Local environment
+.env
+.env.*
+!.env.example
