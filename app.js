@@ -117,7 +117,7 @@ async function loadDistrictIndex(){
   if(!state.division||!DIVISION_INDEX.some(d=>d.name===state.division))state.division=DIVISION_INDEX.find(d=>d.name==="Dhaka")?.name||DIVISION_INDEX[0]?.name||"";
   if(!saved){const first=districtsForUI().find(d=>d.name==="Dhaka")||districtsForUI()[0];if(first)state.city=first.name;}
   localStorage.setItem("ramadan-division",state.division);localStorage.setItem("ramadan-city",state.city);
-  populateCities();state.times=null;state.nextDayTimes=null;state.nextDayAttemptAt=0;state.prayerDate=null;state.calendarData={};
+  populateCities();state.times=null;state.nextDayTimes=null;state.nextDayAttemptAt=0;state.nextDayLoading=false;invalidateLocationRequests();state.prayerDate=null;state.calendarData={};
   if(["home","prayer","calendar","settings"].includes(state.page))render();
  }catch(error){console.warn("District list:",error);}
 }
@@ -430,18 +430,26 @@ document.addEventListener("click",e=>{
  if(e.target.closest("#install-app")){if(state.installPrompt){state.installPrompt.prompt();state.installPrompt=null}else toast(isBn()?"ব্রাউজারের মেনু থেকে Add to Home Screen নির্বাচন করুন।":"Use your browser menu to Add to Home Screen.");return}
  const surah=e.target.closest("[data-surah]");if(surah){loadSurah(Number(surah.dataset.surah));return}
 });
+function invalidateLocationRequests(){
+ PRAYER_REQUEST_ID++;
+ TOMORROW_REQUEST_ID++;
+ CALENDAR_REQUEST_ID++;
+ QIBLA_REQUEST_ID++;
+ state.nextDayLoading=false;
+ state.nextDayAttemptAt=0;
+}
 document.addEventListener("change",e=>{
  if(e.target.id==="top-division"){
   state.division=e.target.value;const districts=districtsForUI(state.division);
   state.city=(districts.find(d=>d.name==="Dhaka")||districts[0]||{}).name||"";
   localStorage.setItem("ramadan-division",state.division);localStorage.setItem("ramadan-city",state.city);
-  state.times=null;state.nextDayTimes=null;state.nextDayAttemptAt=0;state.prayerDate=null;state.calendarData={};
+  state.times=null;state.nextDayTimes=null;state.nextDayAttemptAt=0;state.nextDayLoading=false;invalidateLocationRequests();state.prayerDate=null;state.calendarData={};
   populateCities();render();return;
  }
  if(e.target.id==="top-city"){
   state.city=e.target.value;const district=selectedDistrict();if(district)state.division=district.division;
   localStorage.setItem("ramadan-division",state.division);localStorage.setItem("ramadan-city",state.city);
-  state.times=null;state.nextDayTimes=null;state.nextDayAttemptAt=0;state.prayerDate=null;state.calendarData={};
+  state.times=null;state.nextDayTimes=null;state.nextDayAttemptAt=0;state.nextDayLoading=false;invalidateLocationRequests();state.prayerDate=null;state.calendarData={};
   populateCities();render();return;
  }
  if(e.target.matches("[data-track]")){const key="ramadan-tracker-"+currentDateKey(),saved=readStoredObject(key);saved[e.target.dataset.track]=e.target.checked;localStorage.setItem(key,JSON.stringify(saved));const app=$("#app");if(state.page==="tools"&&state.tool==="tracker"){const y=app.scrollTop;app.innerHTML=renderTools();app.scrollTop=y}return}
@@ -449,7 +457,7 @@ document.addEventListener("change",e=>{
 document.addEventListener("input",e=>{if(e.target.id==="surah-search")renderSurahList(e.target.value)});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();state.installPrompt=e});
 window.addEventListener("online",()=>toast(isBn()?"ইন্টারনেট সংযোগ ফিরে এসেছে":"You're back online"));
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=10",{updateViaCache:"none"}).catch(e=>console.warn("SW:",e)))}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=11",{updateViaCache:"none"}).catch(e=>console.warn("SW:",e)))}
 setInterval(()=>{
  if(!state.times||!("Notification" in window)||Notification.permission!=="granted")return;
  const now=Date.now(),today=currentDateKey();
