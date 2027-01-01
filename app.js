@@ -39,6 +39,19 @@ const timeNow = () => new Date();
 const toast = msg => {const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2500)};
 const safeText = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const timeOnly = s => String(s||"—").split(" ")[0];
+const displayTime = value => {
+ const raw=timeOnly(value),match=raw.match(/^(\\d{1,2}):(\\d{2})$/);
+ if(!match)return raw;
+ const hour=Number(match[1]),minute=Number(match[2]);
+ if(hour>23||minute>59)return raw;
+ const hour12=hour%12||12;
+ const two=n=>new Intl.NumberFormat(isBn()?"bn-BD":"en-US",{minimumIntegerDigits:2,useGrouping:false}).format(n);
+ if(isBn()){
+  const period=hour<5?"রাত":hour<12?"সকাল":hour<15?"দুপুর":hour<18?"বিকেল":hour<20?"সন্ধ্যা":"রাত";
+  return period+" "+new Intl.NumberFormat("bn-BD",{useGrouping:false}).format(hour12)+":"+two(minute);
+ }
+ return hour12+":"+two(minute)+" "+(hour<12?"AM":"PM");
+};
 const cityCoords = () => CITIES[state.city] || CITIES.Dhaka;
 const currentDateKey = () => {const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;};
 const addISODate = (iso,days) => {const [y,m,d]=iso.split("-").map(Number);const dt=new Date(Date.UTC(y,m-1,d+days));return dt.getUTCFullYear()+"-"+String(dt.getUTCMonth()+1).padStart(2,"0")+"-"+String(dt.getUTCDate()).padStart(2,"0");};
@@ -91,7 +104,7 @@ async function loadDistrictIndex(){
 function updateLabels(){ $$("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(DICT[state.lang][key])el.textContent=DICT[state.lang][key]});$("#top-date").textContent=dateLabel(timeNow());populateCities();document.documentElement.lang=isBn()?"bn":"en"}
 function titleBlock(kicker,title,desc,extra){return '<div class="page-heading"><div><div class="page-kicker">'+safeText(kicker)+'</div><h1>'+safeText(title)+'</h1><p>'+safeText(desc)+'</p></div>'+(extra||"")+'</div>'}
 function countdown(){const target=fromISO(state.start),today=fromISO(currentDateKey());const days=Math.round((target-today)/86400000);return Math.max(0,days)}
-function prayerCards(){return AR_PRAYERS.filter(p=>p.key!=="sunrise").map(p=>{const value=state.times?timeOnly(state.times[p.key==="fajr"?"Fajr":p.key==="dhuhr"?"Dhuhr":p.key==="asr"?"Asr":p.key==="maghrib"?"Maghrib":"Isha"]):"—";return '<div class="prayer-mini"><div class="prayer-symbol">'+p.symbol+'</div><small>'+t(p.key)+'</small><strong>'+value+'</strong></div>'}).join("")}
+function prayerCards(){return AR_PRAYERS.filter(p=>p.key!=="sunrise").map(p=>{const value=state.times?displayTime(state.times[p.key==="fajr"?"Fajr":p.key==="dhuhr"?"Dhuhr":p.key==="asr"?"Asr":p.key==="maghrib"?"Maghrib":"Isha"]):"—";return '<div class="prayer-mini"><div class="prayer-symbol">'+p.symbol+'</div><small>'+t(p.key)+'</small><strong>'+value+'</strong></div>'}).join("")}
 
 async function loadTomorrowPrayerTimes(){
  if(state.nextDayLoading||(state.nextDayAttemptAt&&Date.now()-state.nextDayAttemptAt<60000))return;
@@ -129,7 +142,7 @@ function updateLiveCountdown(){
  clock.textContent=[hours,minutes,secs].map(v=>String(v).padStart(2,"0")).join(":");
  const labelEl=$("#live-event-label"),timeEl=$("#live-event-time"),status=$("#live-ramadan-status");
  if(labelEl)labelEl.textContent=label;
- if(timeEl)timeEl.textContent=(isBn()?"সময়: ":"At: ")+targetTime+" · "+targetDay;
+ if(timeEl)timeEl.textContent=(isBn()?"সময়: ":"At: ")+displayTime(targetTime)+" · "+targetDay;
  if(status)status.textContent=isRamadanDate(today)?(isBn()?"রমজান চলছে":"Ramadan is in progress"):(isBn()?"রমজান শুরুর আগে/পরে":"Outside Ramadan dates");
 }
 function renderHome(){
@@ -155,7 +168,7 @@ function renderPrayerRows(){
  if(!state.times){loading.textContent=t("scheduleUnavailable");return}
  loading.hidden=true;
  const keys=["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"];
- el.innerHTML=keys.map(k=>{const meta=AR_PRAYERS.find(p=>p.key===({"Fajr":"fajr","Sunrise":"sunrise","Dhuhr":"dhuhr","Asr":"asr","Maghrib":"maghrib","Isha":"isha"}[k]));return '<div class="prayer-row"><div class="prayer-row-left"><span class="symbol">'+meta.symbol+'</span><div><strong>'+t(meta.key)+'</strong><small>'+k+'</small></div></div><time>'+timeOnly(state.times[k])+'</time></div>'}).join("");
+ el.innerHTML=keys.map(k=>{const meta=AR_PRAYERS.find(p=>p.key===({"Fajr":"fajr","Sunrise":"sunrise","Dhuhr":"dhuhr","Asr":"asr","Maghrib":"maghrib","Isha":"isha"}[k]));return '<div class="prayer-row"><div class="prayer-row-left"><span class="symbol">'+meta.symbol+'</span><div><strong>'+t(meta.key)+'</strong><small>'+k+'</small></div></div><time>'+displayTime(state.times[k])+'</time></div>'}).join("");
 }
 async function loadPrayerTimes(){
  const coords=cityCoords(),date=apiDateFromISO(currentDateKey()),key=state.city+"-"+currentDateKey();
@@ -181,7 +194,7 @@ async function loadCalendar(){
  try{
   await Promise.all(months.map(id=>{const [y,m]=id.split("-").map(Number);return getMonthData(y,m)}));
   const tbody=$("#calendar-table tbody");if(!tbody)return;
-  tbody.innerHTML=dates.map((d,i)=>{const iso=localISO(d),key=d.getFullYear()+"-"+(d.getMonth()+1),data=state.calendarData[key]||{},timings=data[iso];return '<tr class="'+(iso===currentDateKey()?"today-row":"")+'"><td><strong>'+String(i+1).padStart(2,"0")+'</strong></td><td>'+safeText(new Intl.DateTimeFormat(isBn()?"bn-BD":"en-GB",{weekday:"short",day:"numeric",month:"short"}).format(d))+'</td><td>'+(timings?timeOnly(timings.Fajr):"—")+'</td><td>'+(timings?timeOnly(timings.Maghrib):"—")+'</td><td>'+(timings?timeOnly(timings.Fajr)+" / "+timeOnly(timings.Maghrib):t("scheduleUnavailable"))+'</td></tr>'}).join("");
+  tbody.innerHTML=dates.map((d,i)=>{const iso=localISO(d),key=d.getFullYear()+"-"+(d.getMonth()+1),data=state.calendarData[key]||{},timings=data[iso];return '<tr class="'+(iso===currentDateKey()?"today-row":"")+'"><td><strong>'+String(i+1).padStart(2,"0")+'</strong></td><td>'+safeText(new Intl.DateTimeFormat(isBn()?"bn-BD":"en-GB",{weekday:"short",day:"numeric",month:"short"}).format(d))+'</td><td>'+(timings?displayTime(timings.Fajr):"—")+'</td><td>'+(timings?displayTime(timings.Maghrib):"—")+'</td><td>'+(timings?displayTime(timings.Fajr)+" / "+displayTime(timings.Maghrib):t("scheduleUnavailable"))+'</td></tr>'}).join("");
   $("#calendar-status").textContent=isBn()?"AlAdhan-এর হিসাবভিত্তিক সময় • স্থানীয় সময়সূচির সঙ্গে মিলিয়ে নিন":"Calculated by AlAdhan • verify with your local timetable";
  }catch(err){console.warn(err);const status=$("#calendar-status");if(status)status.textContent=t("scheduleUnavailable")}
 }
@@ -302,16 +315,16 @@ document.addEventListener("change",e=>{
 document.addEventListener("input",e=>{if(e.target.id==="surah-search")renderSurahList(e.target.value)});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();state.installPrompt=e});
 window.addEventListener("online",()=>toast(isBn()?"ইন্টারনেট সংযোগ ফিরে এসেছে":"You're back online"));
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=7",{updateViaCache:"none"}).catch(e=>console.warn("SW:",e)))}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=8",{updateViaCache:"none"}).catch(e=>console.warn("SW:",e)))}
 setInterval(()=>{
  if(!state.times||!("Notification" in window)||Notification.permission!=="granted")return;
  const now=Date.now(),today=currentDateKey();
  [["Fajr","sehri"],["Maghrib","iftar"]].forEach(([field,label])=>{
-  const target=timeOnly(state.times[field]);if(!/^\\d{1,2}:\\d{2}$/.test(target))return;
+  const target=displayTime(state.times[field]);if(!/^\\d{1,2}:\\d{2}$/.test(target))return;
   const eventAt=dhakaTimestamp(today,target),reminderAt=eventAt-(state.reminderMinutes||10)*60000;
   const key="ramadan-notice-"+today+"-"+label;
   if(now>=reminderAt&&now<eventAt&&!localStorage.getItem(key)){
-   new Notification(label==="sehri"?(isBn()?"সেহরির সময় শেষ হতে "+(state.reminderMinutes||10)+" মিনিট বাকি":(state.reminderMinutes||10)+" minutes until Fajr / Sehri ends"):(isBn()?"ইফতারের আর "+(state.reminderMinutes||10)+" মিনিট বাকি":(state.reminderMinutes||10)+" minutes until Iftar"),{body:cityName()+" • "+target,icon:"./icon.svg"});
+   new Notification(label==="sehri"?(isBn()?"সেহরির সময় শেষ হতে "+(state.reminderMinutes||10)+" মিনিট বাকি":(state.reminderMinutes||10)+" minutes until Fajr / Sehri ends"):(isBn()?"ইফতারের আর "+(state.reminderMinutes||10)+" মিনিট বাকি":(state.reminderMinutes||10)+" minutes until Iftar"),{body:cityName()+" • "+displayTime(target),icon:"./icon.svg"});
    localStorage.setItem(key,"1");
   }
  });
