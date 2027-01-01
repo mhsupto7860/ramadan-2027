@@ -125,7 +125,7 @@ async function loadDistrictIndex(){
 function updateLabels(){ $$("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(DICT[state.lang][key])el.textContent=DICT[state.lang][key]});$("#top-date").textContent=dateLabel(timeNow());populateCities();document.documentElement.lang=isBn()?"bn":"en"}
 function titleBlock(kicker,title,desc,extra){return '<div class="page-heading"><div><div class="page-kicker">'+safeText(kicker)+'</div><h1>'+safeText(title)+'</h1><p>'+safeText(desc)+'</p></div>'+(extra||"")+'</div>'}
 function countdown(){const target=fromISO(state.start),today=fromISO(currentDateKey());const days=Math.round((target-today)/86400000);return Math.max(0,days)}
-function prayerCards(){return AR_PRAYERS.filter(p=>p.key!=="sunrise").map(p=>{const value=state.times?displayTime(state.times[p.key==="fajr"?"Fajr":p.key==="dhuhr"?"Dhuhr":p.key==="asr"?"Asr":p.key==="maghrib"?"Maghrib":"Isha"]):"—";return '<div class="prayer-mini"><div class="prayer-symbol">'+p.symbol+'</div><small>'+t(p.key)+'</small><strong>'+value+'</strong></div>'}).join("")}
+function prayerCards(){return AR_PRAYERS.filter(p=>p.key!=="sunrise").map(p=>{const value=state.times?displayTime(state.times[p.key==="fajr"?"Fajr":p.key==="dhuhr"?"Dhuhr":p.key==="asr"?"Asr":p.key==="maghrib"?"Maghrib":"Isha"]):"—";return '<div class="prayer-mini"><div class="prayer-symbol">'+p.symbol+'</div><small>'+t(p.key)+'</small><strong>'+safeText(value)+'</strong></div>'}).join("")}
 
 async function loadTomorrowPrayerTimes(){
  if(state.nextDayLoading||(state.nextDayAttemptAt&&Date.now()-state.nextDayAttemptAt<60000))return;
@@ -199,7 +199,7 @@ function renderPrayerRows(){
  if(!state.times){loading.textContent=t("scheduleUnavailable");return}
  loading.hidden=true;
  const keys=["Fajr","Sunrise","Dhuhr","Asr","Maghrib","Isha"];
- el.innerHTML=keys.map(k=>{const meta=AR_PRAYERS.find(p=>p.key===({"Fajr":"fajr","Sunrise":"sunrise","Dhuhr":"dhuhr","Asr":"asr","Maghrib":"maghrib","Isha":"isha"}[k]));return '<div class="prayer-row"><div class="prayer-row-left"><span class="symbol">'+meta.symbol+'</span><div><strong>'+t(meta.key)+'</strong><small>'+k+'</small></div></div><time>'+displayTime(state.times[k])+'</time></div>'}).join("");
+ el.innerHTML=keys.map(k=>{const meta=AR_PRAYERS.find(p=>p.key===({"Fajr":"fajr","Sunrise":"sunrise","Dhuhr":"dhuhr","Asr":"asr","Maghrib":"maghrib","Isha":"isha"}[k]));return '<div class="prayer-row"><div class="prayer-row-left"><span class="symbol">'+meta.symbol+'</span><div><strong>'+t(meta.key)+'</strong><small>'+k+'</small></div></div><time>'+safeText(displayTime(state.times[k]))+'</time></div>'}).join("");
 }
 async function loadPrayerTimes(){
  const requestId=++PRAYER_REQUEST_ID,requestedCity=state.city;
@@ -467,7 +467,7 @@ if("serviceWorker" in navigator){
   location.reload();
  });
  window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./service-worker.js?v=12",{updateViaCache:"none"})
+  navigator.serviceWorker.register("./service-worker.js?v=13",{updateViaCache:"none"})
    .catch(error=>console.warn("Service worker registration failed:",error));
  });
 }
