@@ -64,3 +64,29 @@ button,input,select{font:inherit}button{cursor:pointer}.ambient{position:fixed;p
  .top-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
  #theme-toggle{display:none}
 }
+
+
+/* Clear side-by-side division and district selectors */
+.top-actions{display:flex;align-items:center;gap:10px}
+.location-picker-group{display:grid;grid-template-columns:repeat(2,minmax(150px,1fr));gap:8px}
+.city-picker{display:grid;grid-template-columns:1fr;align-items:stretch;gap:3px;min-width:0;padding:7px 10px}
+.city-picker .location-prefix{font-size:10px;font-weight:700}
+.city-picker select{width:100%;min-width:0;max-width:none;cursor:pointer}
+.utility-actions{display:flex;align-items:center;gap:8px}
+.division-district-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:13px}
+.division-district-fields .form-field{min-width:0;margin-top:0}
+.division-district-fields .field{width:100%;min-width:0}
+@media(max-width:760px){
+ .topbar{height:auto;min-height:0;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px}
+ .mobile-brand{flex:1 1 100%;min-width:0}
+ .top-actions{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
+ .location-picker-group{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .city-picker{padding:7px 8px}
+ .city-picker select{width:100%;max-width:none;font-size:12px}
+ .utility-actions{justify-content:flex-end}
+}
+@media(max-width:360px){
+ .location-picker-group{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .city-picker .location-prefix{font-size:9px}
+ .city-picker select{font-size:11px}
+}
