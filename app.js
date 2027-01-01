@@ -307,7 +307,12 @@ function render(){
  const app=$("#app");
  const pages={home:renderHome,calendar:renderCalendar,prayer:renderPrayer,quran:renderQuran,duas:renderDuas,tools:renderTools,settings:renderSettings};
  app.innerHTML=(pages[state.page]||renderHome)();
- $$(".nav-link,.mobile-nav").forEach(b=>b.classList.toggle("active",b.dataset.page===state.page));
+ $(".nav-link,.mobile-nav").forEach(b=>{
+  const active=b.dataset.page===state.page;
+  b.classList.toggle("active",active);
+  if(active)b.setAttribute("aria-current","page");
+  else b.removeAttribute("aria-current");
+ });
  if(state.page==="home"||state.page==="prayer"){loadPrayerTimes();if(state.times)renderPrayerRows()}
  if(state.page==="calendar")loadCalendar();
  if(state.page==="quran"&&!state.surahs)loadSurahs();else if(state.page==="quran"&&state.surahs){renderSurahList();loadSurah(state.surahNumber)}
@@ -371,7 +376,7 @@ document.addEventListener("change",e=>{
 document.addEventListener("input",e=>{if(e.target.id==="surah-search")renderSurahList(e.target.value)});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();state.installPrompt=e});
 window.addEventListener("online",()=>toast(isBn()?"ইন্টারনেট সংযোগ ফিরে এসেছে":"You're back online"));
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=8",{updateViaCache:"none"}).catch(e=>console.warn("SW:",e)))}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js?v=9",{updateViaCache:"none"}).catch(e=>console.warn("SW:",e)))}
 setInterval(()=>{
  if(!state.times||!("Notification" in window)||Notification.permission!=="granted")return;
  const now=Date.now(),today=currentDateKey();
