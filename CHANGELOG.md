@@ -4,6 +4,10 @@ Notable project changes are documented here. This project follows a simple Keep 
 
 ## [Unreleased]
 
+No changes recorded yet.
+
+## [1.0.0] - 2027-01-01
+
 ### Added
 - Automated repository validation for the Bangladesh 8-division / 64-district index.
 - Node.js tests for 12-hour time formatting and Asia/Dhaka timestamp conversion.
