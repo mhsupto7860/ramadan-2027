@@ -59,6 +59,9 @@ function populateCities(){
  const divisionHtml=DIVISION_INDEX.length?divisionOptionsHtml():'<option value="">'+(isBn()?"বিভাগ লোড হচ্ছে…":"Loading divisions…")+'</option>';
  const districtHtml=DISTRICT_INDEX.length?districtOptionsHtml():'<option value="">'+(isBn()?"জেলা লোড হচ্ছে…":"Loading districts…")+'</option>';
  const topDivision=$("#top-division"),topDistrict=$("#top-city"),settingDivision=$("#setting-division"),settingDistrict=$("#setting-city");
+ const divisionLabel=$("#top-division-label"),districtLabel=$("#top-district-label");
+ if(divisionLabel)divisionLabel.textContent=isBn()?"বিভাগ":"Division";
+ if(districtLabel)districtLabel.textContent=isBn()?"জেলা":"District";
  if(topDivision){topDivision.innerHTML=divisionHtml;topDivision.value=state.division;}
  if(topDistrict){topDistrict.innerHTML=districtHtml;topDistrict.value=state.city;}
  if(settingDivision){settingDivision.innerHTML=divisionHtml;settingDivision.value=state.division;}
