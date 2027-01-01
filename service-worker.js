@@ -1,5 +1,5 @@
-const CACHE_NAME = "ramadan-2027-app-v8";
-const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.json", "./icon.svg", "./districts.json"];
+const CACHE_NAME = "ramadan-2027-app-v9";
+const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./time-utils.js", "./manifest.json", "./icon.svg", "./districts.json"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
@@ -17,7 +17,7 @@ self.addEventListener("fetch", event => {
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
 
   const shellFile = url.pathname.endsWith("/") ||
-    /\/(index\.html|styles\.css|app\.js|service-worker\.js)$/.test(url.pathname);
+    /\/(index\.html|styles\.css|app\.js|time-utils\.js|service-worker\.js)$/.test(url.pathname);
 
   if (shellFile) {
     const cacheKey = new Request(url.origin + url.pathname);
