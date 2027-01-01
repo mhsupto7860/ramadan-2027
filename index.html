@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a241f">
+  <meta name="description" content="Ramadan 2027 — বাংলা ও English-এ নামাজ, সেহরি-ইফতার, কুরআন, দোয়া ও রমজান ট্র্যাকার।">
+  <title>Ramadan 2027 — Your Ramadan Companion</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="./" aria-label="Ramadan 2027 home">
+        <span class="brand-mark">☾</span>
+        <span><strong>Ramadan</strong><small>1448 • 2027</small></span>
+      </a>
+      <div class="nav-label" data-i18n="menu">মেনু</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-link active" data-page="home"><span>⌂</span><b data-i18n="home">হোম</b></button>
+        <button class="nav-link" data-page="calendar"><span>▦</span><b data-i18n="calendar">রমজান ক্যালেন্ডার</b></button>
+        <button class="nav-link" data-page="prayer"><span>◷</span><b data-i18n="prayer">নামাজের সময়</b></button>
+        <button class="nav-link" data-page="quran"><span>۞</span><b data-i18n="quran">আল-কুরআন</b></button>
+        <button class="nav-link" data-page="duas"><span>✧</span><b data-i18n="duas">দোয়া ও যিকির</b></button>
+        <button class="nav-link" data-page="tools"><span>◎</span><b data-i18n="tools">ইবাদত টুলস</b></button>
+        <button class="nav-link" data-page="settings"><span>⚙</span><b data-i18n="settings">সেটিংস</b></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="mini-verse">“فَإِنَّ مَعَ الْعُسْرِ يُسْرًا”<small>নিশ্চয়ই কষ্টের সাথে স্বস্তি রয়েছে। • 94:5</small></div>
+        <div class="sidebar-foot">Made with care <span>♥</span> for Ramadan</div>
+      </div>
+    </aside>
+
+    <section class="workspace">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">☾</span><strong>Ramadan 2027</strong></div>
+        <div class="topbar-left"><span class="eyebrow" data-i18n="companion">আপনার রমজানের সঙ্গী</span><strong id="top-date">—</strong></div>
+        <div class="top-actions">
+          <label class="city-picker"><span>⌖</span><select id="top-city" aria-label="Choose city"></select></label>
+          <button class="icon-button" id="language-toggle" title="Change language">বাং / EN</button>
+          <button class="icon-button" id="theme-toggle" title="Toggle theme">☼</button>
+        </div>
+      </header>
+
+      <main id="app" class="main-content" tabindex="-1">
+        <div class="loading-screen"><span class="loader"></span><p>Ramadan Companion প্রস্তুত হচ্ছে…</p></div>
+      </main>
+
+      <footer class="mobile-footer">
+        <button class="mobile-nav active" data-page="home"><span>⌂</span><small data-i18n="home">হোম</small></button>
+        <button class="mobile-nav" data-page="calendar"><span>▦</span><small data-i18n="calendarShort">ক্যালেন্ডার</small></button>
+        <button class="mobile-nav" data-page="prayer"><span>◷</span><small data-i18n="prayerShort">নামাজ</small></button>
+        <button class="mobile-nav" data-page="quran"><span>۞</span><small data-i18n="quranShort">কুরআন</small></button>
+        <button class="mobile-nav" data-page="tools"><span>◎</span><small data-i18n="tools">টুলস</small></button>
+      </footer>
+    </section>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
