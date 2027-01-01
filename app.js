@@ -24,7 +24,38 @@ const DUAS = [
 ];
 let DISTRICT_INDEX=[];
 let DIVISION_INDEX=[];
-const state = {lang:localStorage.getItem("ramadan-lang")||"bn",city:localStorage.getItem("ramadan-city")||"Dhaka",division:localStorage.getItem("ramadan-division")||"",start:localStorage.getItem("ramadan-start")||RAMADAN_DEFAULT,theme:localStorage.getItem("ramadan-theme")||"dark",page:"home",tool:"tasbih",times:null,nextDayTimes:null,nextDayLoading:false,nextDayAttemptAt:0,prayerDate:null,calendarData:{},surahs:null,surahNumber:1,tasbih:Number(localStorage.getItem("ramadan-tasbih")||0),qibla:null,installPrompt:null,liveTimer:null,reminderMinutes:Number(localStorage.getItem("ramadan-reminder-minutes")||10)};
+let SURAH_REQUEST_ID = 0;
+const DIVISION_ALIASES = Object.freeze({ Chattagram: "Chattogram", Barisal: "Barishal" });
+const DISTRICT_ALIASES = Object.freeze({
+  Comilla: "Cumilla",
+  Coxsbazar: "Cox's Bazar",
+  Barisal: "Barishal"
+});
+const storedCity = localStorage.getItem("ramadan-city") || "Dhaka";
+const storedDivision = localStorage.getItem("ramadan-division") || "";
+const savedTasbih = Number(localStorage.getItem("ramadan-tasbih") || 0);
+const state = {
+  lang: localStorage.getItem("ramadan-lang") || "bn",
+  city: DISTRICT_ALIASES[storedCity] || storedCity,
+  division: DIVISION_ALIASES[storedDivision] || storedDivision,
+  start: localStorage.getItem("ramadan-start") || RAMADAN_DEFAULT,
+  theme: localStorage.getItem("ramadan-theme") || "dark",
+  page: "home",
+  tool: "tasbih",
+  times: null,
+  nextDayTimes: null,
+  nextDayLoading: false,
+  nextDayAttemptAt: 0,
+  prayerDate: null,
+  calendarData: {},
+  surahs: null,
+  surahNumber: 1,
+  tasbih: Number.isSafeInteger(savedTasbih) && savedTasbih > 0 ? savedTasbih : 0,
+  qibla: null,
+  installPrompt: null,
+  liveTimer: null,
+  reminderMinutes: Number(localStorage.getItem("ramadan-reminder-minutes") || 10)
+};
 const requestedPage=new URLSearchParams(location.search).get("page");
 if(["home","calendar","prayer","quran","duas","tools","settings"].includes(requestedPage))state.page=requestedPage;
 const $ = (s,root=document) => root.querySelector(s);
@@ -38,25 +69,13 @@ const dateLabel = d => new Intl.DateTimeFormat(isBn()?"bn-BD":"en-GB",{day:"nume
 const timeNow = () => new Date();
 const toast = msg => {const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2500)};
 const safeText = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const timeOnly = s => String(s||"—").split(" ")[0];
-const displayTime = value => {
- const raw=timeOnly(value),match=raw.match(/^(\\d{1,2}):(\\d{2})$/);
- if(!match)return raw;
- const hour=Number(match[1]),minute=Number(match[2]);
- if(hour>23||minute>59)return raw;
- const hour12=hour%12||12;
- const two=n=>new Intl.NumberFormat(isBn()?"bn-BD":"en-US",{minimumIntegerDigits:2,useGrouping:false}).format(n);
- if(isBn()){
-  const period=hour<5?"রাত":hour<12?"সকাল":hour<15?"দুপুর":hour<18?"বিকেল":hour<20?"সন্ধ্যা":"রাত";
-  return period+" "+new Intl.NumberFormat("bn-BD",{useGrouping:false}).format(hour12)+":"+two(minute);
- }
- return hour12+":"+two(minute)+" "+(hour<12?"AM":"PM");
-};
+const timeOnly = value => String(value == null ? "—" : value).trim().split(/\s+/)[0];
+const displayTime = value => window.RamadanTime.formatPrayerTime(value, state.lang);
 const cityCoords = () => CITIES[state.city] || CITIES.Dhaka;
 const currentDateKey = () => {const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;};
 const addISODate = (iso,days) => {const [y,m,d]=iso.split("-").map(Number);const dt=new Date(Date.UTC(y,m-1,d+days));return dt.getUTCFullYear()+"-"+String(dt.getUTCMonth()+1).padStart(2,"0")+"-"+String(dt.getUTCDate()).padStart(2,"0");};
 const apiDateFromISO = iso => {const [y,m,d]=iso.split("-");return d+"-"+m+"-"+y;};
-const dhakaTimestamp = (iso,hhmm) => {const [y,m,d]=iso.split("-").map(Number);const [h,min]=timeOnly(hhmm).split(":").map(Number);return Date.UTC(y,m-1,d,h-6,min||0,0);};
+const dhakaTimestamp = (iso,hhmm) => window.RamadanTime.dhakaTimestamp(iso,hhmm);
 const isRamadanDate = iso => iso>=state.start && iso<=addISODate(state.start,29);
 const parsePrayerDate = d => [String(d.getDate()).padStart(2,"0"),String(d.getMonth()+1).padStart(2,"0"),d.getFullYear()].join("-");
 const setTheme = () => {document.body.dataset.theme=state.theme;$("#theme-toggle").textContent=state.theme==="dark"?"☼":"☾";localStorage.setItem("ramadan-theme",state.theme)};
@@ -75,14 +94,12 @@ function populateCities(){
  if(available.length&&!available.some(d=>d.name===state.city))state.city=available[0].name;
  const divisionHtml=DIVISION_INDEX.length?divisionOptionsHtml():'<option value="">'+(isBn()?"বিভাগ লোড হচ্ছে…":"Loading divisions…")+'</option>';
  const districtHtml=DISTRICT_INDEX.length?districtOptionsHtml():'<option value="">'+(isBn()?"জেলা লোড হচ্ছে…":"Loading districts…")+'</option>';
- const topDivision=$("#top-division"),topDistrict=$("#top-city"),settingDivision=$("#setting-division"),settingDistrict=$("#setting-city");
+ const topDivision=$("#top-division"),topDistrict=$("#top-city");
  const divisionLabel=$("#top-division-label"),districtLabel=$("#top-district-label");
  if(divisionLabel)divisionLabel.textContent=isBn()?"বিভাগ":"Division";
  if(districtLabel)districtLabel.textContent=isBn()?"জেলা":"District";
  if(topDivision){topDivision.innerHTML=divisionHtml;topDivision.value=state.division;}
  if(topDistrict){topDistrict.innerHTML=districtHtml;topDistrict.value=state.city;}
- if(settingDivision){settingDivision.innerHTML=divisionHtml;settingDivision.value=state.division;}
- if(settingDistrict){settingDistrict.innerHTML=districtHtml;settingDistrict.value=state.city;}
 }
 async function loadDistrictIndex(){
  try{
@@ -297,18 +314,18 @@ document.addEventListener("click",e=>{
  const surah=e.target.closest("[data-surah]");if(surah){loadSurah(Number(surah.dataset.surah));return}
 });
 document.addEventListener("change",e=>{
- if(e.target.id==="top-division"||e.target.id==="setting-division"){
+ if(e.target.id==="top-division"){
   state.division=e.target.value;const districts=districtsForUI(state.division);
   state.city=(districts.find(d=>d.name==="Dhaka")||districts[0]||{}).name||"";
   localStorage.setItem("ramadan-division",state.division);localStorage.setItem("ramadan-city",state.city);
   state.times=null;state.nextDayTimes=null;state.nextDayAttemptAt=0;state.prayerDate=null;state.calendarData={};
-  populateCities();if(e.target.id==="setting-division"&&state.page==="settings")return;render();return;
+  populateCities();render();return;
  }
- if(e.target.id==="top-city"||e.target.id==="setting-city"){
+ if(e.target.id==="top-city"){
   state.city=e.target.value;const district=selectedDistrict();if(district)state.division=district.division;
   localStorage.setItem("ramadan-division",state.division);localStorage.setItem("ramadan-city",state.city);
   state.times=null;state.nextDayTimes=null;state.nextDayAttemptAt=0;state.prayerDate=null;state.calendarData={};
-  populateCities();if(e.target.id==="setting-city"&&state.page==="settings")return;render();return;
+  populateCities();render();return;
  }
  if(e.target.matches("[data-track]")){const key="ramadan-tracker-"+currentDateKey(),saved=JSON.parse(localStorage.getItem(key)||"{}");saved[e.target.dataset.track]=e.target.checked;localStorage.setItem(key,JSON.stringify(saved));const app=$("#app");if(state.page==="tools"&&state.tool==="tracker"){const y=app.scrollTop;app.innerHTML=renderTools();app.scrollTop=y}return}
 });
@@ -320,7 +337,7 @@ setInterval(()=>{
  if(!state.times||!("Notification" in window)||Notification.permission!=="granted")return;
  const now=Date.now(),today=currentDateKey();
  [["Fajr","sehri"],["Maghrib","iftar"]].forEach(([field,label])=>{
-  const target=displayTime(state.times[field]);if(!/^\\d{1,2}:\\d{2}$/.test(target))return;
+  const target=timeOnly(state.times[field]);if(!window.RamadanTime.parseTime(target))return;
   const eventAt=dhakaTimestamp(today,target),reminderAt=eventAt-(state.reminderMinutes||10)*60000;
   const key="ramadan-notice-"+today+"-"+label;
   if(now>=reminderAt&&now<eventAt&&!localStorage.getItem(key)){
