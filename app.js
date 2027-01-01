@@ -71,10 +71,10 @@ async function loadPrayerTimes(){
  const coords=cityCoords(),date=parsePrayerDate(timeNow()),key=state.city+"-"+currentDateKey();
  try{
   const cached=JSON.parse(sessionStorage.getItem("times-"+key)||"null");
-  if(cached){state.times=cached;renderPrayerRows();if(state.page==="home")render();return}
+  if(cached){state.times=cached;renderPrayerRows();if(state.page==="home"){const strip=$(".prayer-strip");if(strip)strip.innerHTML=prayerCards();}return}
   const url="https://api.aladhan.com/v1/timings/"+date+"?latitude="+coords.lat+"&longitude="+coords.lon+"&method=1&school=1";
   const res=await fetch(url);if(!res.ok)throw new Error("API "+res.status);const json=await res.json();if(json.code!==200)throw new Error("Prayer API error");
-  state.times=json.data.timings;sessionStorage.setItem("times-"+key,JSON.stringify(state.times));renderPrayerRows();if(state.page==="home")render();
+  state.times=json.data.timings;sessionStorage.setItem("times-"+key,JSON.stringify(state.times));renderPrayerRows();if(state.page==="home"){const strip=$(".prayer-strip");if(strip)strip.innerHTML=prayerCards();}
  }catch(err){console.warn(err);const el=$("#prayer-loading");if(el)el.textContent=t("scheduleUnavailable")}
 }
 function renderCalendar(){return titleBlock("RAMADAN 1448 AH",t("ramadanCalendar"),t("calendarIntro"))+
