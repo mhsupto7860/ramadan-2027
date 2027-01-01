@@ -51,7 +51,7 @@ Prayer-time calculations can differ from official district-specific Sehri and If
 
 ## Offline behavior and notifications
 
-The service worker caches the application shell and district index. The Quran reader caches the Surah index and Surahs that have been opened while online. Prayer times, Qibla requests and first-time Quran downloads require an internet connection.
+The service worker caches the application shell and district index. The Quran reader caches the Surah index and Surahs that have been opened while online. Prayer times are fetched from AlAdhan and cached for the current browser tab session; an internet connection is needed for a new session or a different district. Qibla requests and first-time Quran downloads require an internet connection.
 
 Browser notifications are best-effort reminders while the app is open and permission is granted. The app does not use a server-side push-notification service.
 
