@@ -124,13 +124,13 @@ function renderPrayerRows(){
  el.innerHTML=keys.map(k=>{const meta=AR_PRAYERS.find(p=>p.key===({"Fajr":"fajr","Sunrise":"sunrise","Dhuhr":"dhuhr","Asr":"asr","Maghrib":"maghrib","Isha":"isha"}[k]));return '<div class="prayer-row"><div class="prayer-row-left"><span class="symbol">'+meta.symbol+'</span><div><strong>'+t(meta.key)+'</strong><small>'+k+'</small></div></div><time>'+timeOnly(state.times[k])+'</time></div>'}).join("");
 }
 async function loadPrayerTimes(){
- const coords=cityCoords(),date=parsePrayerDate(timeNow()),key=state.city+"-"+currentDateKey();
+ const coords=cityCoords(),date=apiDateFromISO(currentDateKey()),key=state.city+"-"+currentDateKey();
  try{
   const cached=JSON.parse(sessionStorage.getItem("times-"+key)||"null");
-  if(cached){state.times=cached;renderPrayerRows();if(state.page==="home"){const strip=$(".prayer-strip");if(strip)strip.innerHTML=prayerCards();}return}
+  if(cached){state.times=cached;state.prayerDate=currentDateKey();renderPrayerRows();if(state.page==="home"){const strip=$(".prayer-strip");if(strip)strip.innerHTML=prayerCards();updateLiveCountdown();}return}
   const url="https://api.aladhan.com/v1/timings/"+date+"?latitude="+coords.lat+"&longitude="+coords.lon+"&method=1&school=1";
   const res=await fetch(url);if(!res.ok)throw new Error("API "+res.status);const json=await res.json();if(json.code!==200)throw new Error("Prayer API error");
-  state.times=json.data.timings;sessionStorage.setItem("times-"+key,JSON.stringify(state.times));renderPrayerRows();if(state.page==="home"){const strip=$(".prayer-strip");if(strip)strip.innerHTML=prayerCards();}
+  state.times=json.data.timings;state.prayerDate=currentDateKey();state.nextDayTimes=null;sessionStorage.setItem("times-"+key,JSON.stringify(state.times));renderPrayerRows();if(state.page==="home"){const strip=$(".prayer-strip");if(strip)strip.innerHTML=prayerCards();updateLiveCountdown();}
  }catch(err){console.warn(err);const el=$("#prayer-loading");if(el)el.textContent=t("scheduleUnavailable")}
 }
 function renderCalendar(){return titleBlock("RAMADAN 1448 AH",t("ramadanCalendar"),t("calendarIntro"))+
@@ -197,7 +197,7 @@ function renderTracker(){
 }
 function renderSettings(){
  return titleBlock("PREFERENCES",t("settings"),t("settingsIntro"))+
- '<div class="settings-grid"><section class="setting-card"><h3>'+t("language")+'</h3><p>বাংলা / English</p><div class="form-field"><select class="field" id="setting-lang" style="width:100%"><option value="bn">বাংলা</option><option value="en">English</option></select></div></section><section class="setting-card"><h3>'+t("city")+'</h3><p>'+(isBn()?"নামাজের সময় ও কিবলার দিকের জন্য শহর নির্বাচন করুন।":"Choose a city for prayer times and Qibla direction.")+'</p><div class="form-field"><select class="field" id="setting-city" style="width:100%">'+Object.keys(CITIES).map(k=>'<option value="'+k+'">'+safeText(CITIES[k][state.lang])+'</option>').join("")+'</select></div></section><section class="setting-card"><h3>'+t("startDate")+'</h3><p>'+t("startProvisional")+'</p><div class="form-field"><input class="field" type="date" id="setting-start" value="'+safeText(state.start)+'" style="width:100%"></div></section><section class="setting-card"><h3>'+t("reminders")+'</h3><p>'+t("notificationNote")+'</p><button class="secondary-btn" id="enable-notifications">'+t("enableNotifications")+'</button></section><section class="setting-card"><h3>'+t("offline")+'</h3><p>'+(isBn()?"হোম স্ক্রিনে যোগ করলে দ্রুত চালু করতে পারবেন। প্রথমবার অনলাইনে খুলুন।":"Add to your home screen for quick access. Open online once first.")+'</p><button class="secondary-btn" id="install-app">'+t("install")+'</button></section><section class="setting-card"><h3>Data & Privacy</h3><p>'+(isBn()?"ব্যক্তিগত ট্র্যাকার ও সেটিংস আপনার ডিভাইসের ব্রাউজারে থাকে।":"Personal tracker and settings stay in this browser on your device.")+'</p><span class="pill">Local storage only</span></section></div><div style="margin-top:18px"><button class="primary-btn" id="save-settings">'+t("save")+'</button></div>';
+ '<div class="settings-grid"><section class="setting-card"><h3>'+t("language")+'</h3><p>বাংলা / English</p><div class="form-field"><select class="field" id="setting-lang" style="width:100%"><option value="bn">বাংলা</option><option value="en">English</option></select></div></section><section class="setting-card"><h3>'+t("city")+'</h3><p>'+(isBn()?"নামাজের সময় ও কিবলার দিকের জন্য আপনার জেলা নির্বাচন করুন।":"Choose your district for prayer times and Qibla direction.")+'</p><div class="form-field"><select class="field" id="setting-city" style="width:100%">'+Object.keys(CITIES).map(k=>'<option value="'+k+'">'+safeText(CITIES[k][state.lang])+'</option>').join("")+'</select></div></section><section class="setting-card"><h3>'+t("startDate")+'</h3><p>'+t("startProvisional")+'</p><div class="form-field"><input class="field" type="date" id="setting-start" value="'+safeText(state.start)+'" style="width:100%"></div></section><section class="setting-card"><h3>'+t("reminders")+'</h3><p>'+t("notificationNote")+'</p><button class="secondary-btn" id="enable-notifications">'+t("enableNotifications")+'</button><div class="form-field"><label>রিমাইন্ডার কত মিনিট আগে / Reminder lead time</label><select class="field" id="reminder-minutes" style="width:100%"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></div></section><section class="setting-card"><h3>'+t("offline")+'</h3><p>'+(isBn()?"হোম স্ক্রিনে যোগ করলে দ্রুত চালু করতে পারবেন। প্রথমবার অনলাইনে খুলুন।":"Add to your home screen for quick access. Open online once first.")+'</p><button class="secondary-btn" id="install-app">'+t("install")+'</button></section><section class="setting-card"><h3>Data & Privacy</h3><p>'+(isBn()?"ব্যক্তিগত ট্র্যাকার ও সেটিংস আপনার ডিভাইসের ব্রাউজারে থাকে।":"Personal tracker and settings stay in this browser on your device.")+'</p><span class="pill">Local storage only</span></section></div><div style="margin-top:18px"><button class="primary-btn" id="save-settings">'+t("save")+'</button></div>';
 }
 function render(){
  updateLabels();setTheme();
@@ -208,7 +208,9 @@ function render(){
  if(state.page==="home"||state.page==="prayer"){loadPrayerTimes();if(state.times)renderPrayerRows()}
  if(state.page==="calendar")loadCalendar();
  if(state.page==="quran"&&!state.surahs)loadSurahs();else if(state.page==="quran"&&state.surahs){renderSurahList();loadSurah(state.surahNumber)}
- if(state.page==="settings"){$("#setting-lang").value=state.lang;$("#setting-city").value=state.city}
+ if(state.page==="settings"){$("#setting-lang").value=state.lang;$("#setting-city").value=state.city;const reminder=$("#reminder-minutes");if(reminder)reminder.value=String(state.reminderMinutes||10)}
+ if(state.liveTimer){clearInterval(state.liveTimer);state.liveTimer=null;}
+ if(state.page==="home"){updateLiveCountdown();state.liveTimer=setInterval(()=>{if(state.prayerDate&&state.prayerDate!==currentDateKey()){state.times=null;state.nextDayTimes=null;state.prayerDate=null;loadPrayerTimes();}updateLiveCountdown();},1000);}
 }
 function calculateZakat(){
  const val=id=>Math.max(0,Number($("#"+id).value)||0);
@@ -222,10 +224,10 @@ async function loadQibla(){
 }
 function changePage(page){state.page=page;render();$("#app").focus({preventScroll:true});window.scrollTo({top:0,behavior:"smooth"})}
 function saveSettings(){
- const lang=$("#setting-lang").value,city=$("#setting-city").value,start=$("#setting-start").value;
+ const lang=$("#setting-lang").value,city=$("#setting-city").value,start=$("#setting-start").value,reminderMinutes=Number($("#reminder-minutes")?.value||state.reminderMinutes||10);
  if(!start){toast("Select a date");return}
- state.lang=lang;state.city=city;state.start=start;state.times=null;state.calendarData={};
- localStorage.setItem("ramadan-lang",lang);localStorage.setItem("ramadan-city",city);localStorage.setItem("ramadan-start",start);render();toast(t("saved"));
+ state.lang=lang;state.city=city;state.start=start;state.reminderMinutes=reminderMinutes;state.times=null;state.nextDayTimes=null;state.prayerDate=null;state.calendarData={};
+ localStorage.setItem("ramadan-lang",lang);localStorage.setItem("ramadan-city",city);localStorage.setItem("ramadan-start",start);localStorage.setItem("ramadan-reminder-minutes",String(reminderMinutes));render();toast(t("saved"));
 }
 async function enableNotifications(){
  if(!("Notification" in window)){toast("Notifications are not supported in this browser");return}
@@ -248,7 +250,7 @@ document.addEventListener("click",e=>{
  const surah=e.target.closest("[data-surah]");if(surah){loadSurah(Number(surah.dataset.surah));return}
 });
 document.addEventListener("change",e=>{
- if(e.target.id==="top-city"){state.city=e.target.value;localStorage.setItem("ramadan-city",state.city);state.times=null;state.calendarData={};render();return}
+ if(e.target.id==="top-city"){state.city=e.target.value;localStorage.setItem("ramadan-city",state.city);state.times=null;state.nextDayTimes=null;state.prayerDate=null;state.calendarData={};render();return}
  if(e.target.matches("[data-track]")){const key="ramadan-tracker-"+currentDateKey(),saved=JSON.parse(localStorage.getItem(key)||"{}");saved[e.target.dataset.track]=e.target.checked;localStorage.setItem(key,JSON.stringify(saved));const app=$("#app");if(state.page==="tools"&&state.tool==="tracker"){const y=app.scrollTop;app.innerHTML=renderTools();app.scrollTop=y}return}
 });
 document.addEventListener("input",e=>{if(e.target.id==="surah-search")renderSurahList(e.target.value)});
@@ -260,10 +262,11 @@ setInterval(()=>{
  const now=new Date(),hh=String(now.getHours()).padStart(2,"0"),mm=String(now.getMinutes()).padStart(2,"0"),minute=hh+":"+mm;
  [["Fajr","sehri"],["Maghrib","iftar"]].forEach(([field,label])=>{
   const target=timeOnly(state.times[field]);const [h,m]=target.split(":").map(Number);if(!Number.isFinite(h)||!Number.isFinite(m))return;
-  const reminder=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m-10);const when=String(reminder.getHours()).padStart(2,"0")+":"+String(reminder.getMinutes()).padStart(2,"0");
+  const reminder=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m-(state.reminderMinutes||10));const when=String(reminder.getHours()).padStart(2,"0")+":"+String(reminder.getMinutes()).padStart(2,"0");
   const key="ramadan-notice-"+currentDateKey()+"-"+label;
   if(minute===when&&!localStorage.getItem(key)){new Notification(label==="sehri"?(isBn()?"সেহরির সময় শেষ হতে ১০ মিনিট বাকি":"10 minutes until Fajr / Sehri ends"):(isBn()?"ইফতারের আর ১০ মিনিট বাকি":"10 minutes until Iftar"),{body:cityName()+" • "+target,icon:"./icon.svg"});localStorage.setItem(key,"1")}
  });
 },20000);
 render();
+loadDistrictIndex();
 })();
