@@ -52,8 +52,12 @@ function districtsForUI(division=state.division){return DISTRICT_INDEX.filter(d=
 function divisionOptionsHtml(){return DIVISION_INDEX.map(d=>'<option value="'+safeText(d.name)+'">'+safeText(state.lang==="bn"?d.bn_name:d.name)+'</option>').join("");}
 function districtOptionsHtml(division=state.division){return districtsForUI(division).map(d=>'<option value="'+safeText(d.name)+'">'+safeText(state.lang==="bn"?d.bn_name:d.name)+'</option>').join("");}
 function populateCities(){
- const current=selectedDistrict();if(current)state.division=current.division;
- if(DIVISION_INDEX.length&&!DIVISION_INDEX.some(d=>d.name===state.division))state.division=DIVISION_INDEX.find(d=>d.name==="Dhaka")?.name||DIVISION_INDEX[0].name;
+ // The selected division is authoritative. Do not let the previously selected
+ // district switch the division back while the user is changing divisions.
+ if(!DIVISION_INDEX.some(d=>d.name===state.division)){
+  const current=selectedDistrict();
+  state.division=current?.division||DIVISION_INDEX.find(d=>d.name==="Dhaka")?.name||DIVISION_INDEX[0]?.name||"";
+ }
  const available=districtsForUI();
  if(available.length&&!available.some(d=>d.name===state.city))state.city=available[0].name;
  const divisionHtml=DIVISION_INDEX.length?divisionOptionsHtml():'<option value="">'+(isBn()?"বিভাগ লোড হচ্ছে…":"Loading divisions…")+'</option>';
