@@ -34,7 +34,7 @@ This repository includes `.github/workflows/deploy.yml`.
 - Personal tracker values, app settings and Tasbih count are stored locally in the browser. They are not synced between devices.
 - Notification reminders are best-effort browser notifications and only run while the app is open. Browser support and permissions vary.
 
-## Version 2 updates\n\n- The Home dashboard includes a live countdown to the next Fajr or Maghrib event, computed against Asia/Dhaka (UTC+6).\n- District selection covers all 64 districts. Daily salah timings remain coordinate-based estimates.\n- Previously opened Quran surahs are cached in browser Cache Storage and can be read offline later.\n- Reminder lead-time can be selected in Settings; browser notifications only run while the app is open.\n\n## Local preview
+## Version 2 updates\n\n- Bangladesh location selection now uses a two-step division → district picker in both the header and Settings.\n\n- The Home dashboard includes a live countdown to the next Fajr or Maghrib event, computed against Asia/Dhaka (UTC+6).\n- District selection covers all 64 districts. Daily salah timings remain coordinate-based estimates.\n- Previously opened Quran surahs are cached in browser Cache Storage and can be read offline later.\n- Reminder lead-time can be selected in Settings; browser notifications only run while the app is open.\n\n## Local preview
 
 Open `index.html` in a modern browser or use a simple static server:
 
