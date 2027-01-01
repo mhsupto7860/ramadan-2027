@@ -2,14 +2,13 @@
   "id": "./",
   "name": "Ramadan 2027 — Your Ramadan Companion",
   "short_name": "Ramadan 2027",
-  "description": "Bangla and English Ramadan companion for district prayer times, Quran, duas and worship tracking.",
+  "description": "A bilingual Ramadan companion for prayer times, Sehri and Iftar, Quran, duas and worship tracking across Bangladesh.",
   "lang": "bn",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#071c19",
   "theme_color": "#0a241f",
-  "orientation": "portrait-primary",
   "categories": [
     "lifestyle",
     "utilities",
@@ -25,37 +24,47 @@
   ],
   "shortcuts": [
     {
-      "name": "Prayer Times",
-      "short_name": "Prayer",
+      "name": "Prayer Times / নামাজের সময়",
+      "short_name": "Prayer / নামাজ",
+      "description": "View daily prayer times for the selected district.",
       "url": "./?page=prayer",
       "icons": [
         {
           "src": "./icon.svg",
-          "sizes": "any"
+          "sizes": "any",
+          "type": "image/svg+xml"
         }
       ]
     },
     {
-      "name": "Ramadan Calendar",
-      "short_name": "Calendar",
+      "name": "Ramadan Calendar / রমজান ক্যালেন্ডার",
+      "short_name": "Calendar / ক্যালেন্ডার",
+      "description": "View the 30-day Sehri and Iftar calendar.",
       "url": "./?page=calendar",
       "icons": [
         {
           "src": "./icon.svg",
-          "sizes": "any"
+          "sizes": "any",
+          "type": "image/svg+xml"
         }
       ]
     },
     {
-      "name": "Quran Reader",
-      "short_name": "Quran",
+      "name": "Quran Reader / কুরআন",
+      "short_name": "Quran / কুরআন",
+      "description": "Read Quran with translation.",
       "url": "./?page=quran",
       "icons": [
         {
           "src": "./icon.svg",
-          "sizes": "any"
+          "sizes": "any",
+          "type": "image/svg+xml"
         }
       ]
     }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
   ]
 }
