@@ -24,7 +24,9 @@ test("formats English times in 12-hour notation", () => {
 
 test("formats Bangla times with appropriate day periods", () => {
   assert.equal(RamadanTime.formatPrayerTime("00:05", "bn"), "রাত ১২:০৫");
-  assert.equal(RamadanTime.formatPrayerTime("05:30", "bn"), "সকাল ৫:৩০");
+  assert.equal(RamadanTime.formatPrayerTime("04:45", "bn"), "ভোর ৪:৪৫");
+  assert.equal(RamadanTime.formatPrayerTime("05:30", "bn"), "ভোর ৫:৩০");
+  assert.equal(RamadanTime.formatPrayerTime("06:00", "bn"), "সকাল ৬:০০");
   assert.equal(RamadanTime.formatPrayerTime("12:00", "bn"), "দুপুর ১২:০০");
   assert.equal(RamadanTime.formatPrayerTime("16:07", "bn"), "বিকেল ৪:০৭");
   assert.equal(RamadanTime.formatPrayerTime("19:15", "bn"), "সন্ধ্যা ৭:১৫");
