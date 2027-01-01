@@ -22,7 +22,7 @@ const DUAS = [
  {title:{bn:"আল্লাহর যিকিরে সাহায্য",en:"Help in remembering Allah"},context:"আবু দাউদ • ১৫২২",ar:"اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",trans:"Allahumma a'inni ala dhikrika wa shukrika wa husni ibadatik",meaning:{bn:"হে আল্লাহ, আপনার যিকির, শুকরিয়া ও সুন্দরভাবে ইবাদত করতে আমাকে সাহায্য করুন।",en:"O Allah, help me to remember You, thank You and worship You in the best manner."}},
  {title:{bn:"ইফতারের সময়ের দোয়া",en:"Supplication at Iftar"},context:"আবু দাউদ • ২৩৫৭",ar:"ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ",trans:"Dhahaba adh-dhama'u wabtallatil-'urooqu wa thabatal-ajru in sha Allah",meaning:{bn:"পিপাসা দূর হলো, শিরা-উপশিরা সিক্ত হলো এবং আল্লাহ চাইলে প্রতিদান নিশ্চিত হলো।",en:"The thirst has gone, the veins are moistened and the reward is confirmed, if Allah wills."}}
 ];
-const state = {lang:localStorage.getItem("ramadan-lang")||"bn",city:localStorage.getItem("ramadan-city")||"Dhaka",start:localStorage.getItem("ramadan-start")||RAMADAN_DEFAULT,theme:localStorage.getItem("ramadan-theme")||"dark",page:"home",tool:"tasbih",times:null,calendarData:{},surahs:null,surahNumber:1,tasbih:Number(localStorage.getItem("ramadan-tasbih")||0),qibla:null,installPrompt:null};
+const state = {lang:localStorage.getItem("ramadan-lang")||"bn",city:localStorage.getItem("ramadan-city")||"Dhaka",start:localStorage.getItem("ramadan-start")||RAMADAN_DEFAULT,theme:localStorage.getItem("ramadan-theme")||"dark",page:"home",tool:"tasbih",times:null,nextDayTimes:null,prayerDate:null,calendarData:{},surahs:null,surahNumber:1,tasbih:Number(localStorage.getItem("ramadan-tasbih")||0),qibla:null,installPrompt:null,liveTimer:null,reminderMinutes:Number(localStorage.getItem("ramadan-reminder-minutes")||10)};
 const $ = (s,root=document) => root.querySelector(s);
 const $$ = (s,root=document) => Array.from(root.querySelectorAll(s));
 const t = k => (DICT[state.lang] && DICT[state.lang][k]) || k;
@@ -36,19 +36,75 @@ const toast = msg => {const el=$("#toast");el.textContent=msg;el.classList.add("
 const safeText = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const timeOnly = s => String(s||"—").split(" ")[0];
 const cityCoords = () => CITIES[state.city] || CITIES.Dhaka;
-const currentDateKey = () => localISO(timeNow());
+const currentDateKey = () => {const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;};
+const addISODate = (iso,days) => {const [y,m,d]=iso.split("-").map(Number);const dt=new Date(Date.UTC(y,m-1,d+days));return dt.getUTCFullYear()+"-"+String(dt.getUTCMonth()+1).padStart(2,"0")+"-"+String(dt.getUTCDate()).padStart(2,"0");};
+const apiDateFromISO = iso => {const [y,m,d]=iso.split("-");return d+"-"+m+"-"+y;};
+const dhakaTimestamp = (iso,hhmm) => {const [y,m,d]=iso.split("-").map(Number);const [h,min]=timeOnly(hhmm).split(":").map(Number);return Date.UTC(y,m-1,d,h-6,min||0,0);};
+const isRamadanDate = iso => iso>=state.start && iso<=addISODate(state.start,29);
 const parsePrayerDate = d => [String(d.getDate()).padStart(2,"0"),String(d.getMonth()+1).padStart(2,"0"),d.getFullYear()].join("-");
 const setTheme = () => {document.body.dataset.theme=state.theme;$("#theme-toggle").textContent=state.theme==="dark"?"☼":"☾";localStorage.setItem("ramadan-theme",state.theme)};
 function populateCities(){const html=Object.keys(CITIES).map(k=>'<option value="'+k+'">'+safeText(CITIES[k][state.lang])+'</option>').join("");$("#top-city").innerHTML=html;$("#top-city").value=state.city}
+async function loadDistrictIndex(){
+ try{
+  const response=await fetch("./districts.json");
+  if(!response.ok)throw new Error("District index unavailable");
+  const data=await response.json();
+  (data.districts||[]).forEach(d=>{CITIES[d.name]={bn:d.bn_name,en:d.name,lat:d.lat,lon:d.lon};});
+  populateCities();
+  const setting=$("#setting-city");
+  if(setting){setting.innerHTML=Object.keys(CITIES).map(k=>'<option value="'+k+'">'+safeText(CITIES[k][state.lang])+'</option>').join("");setting.value=state.city;}
+ }catch(error){console.warn("District list:",error);}
+}
+
 function updateLabels(){ $$("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(DICT[state.lang][key])el.textContent=DICT[state.lang][key]});$("#top-date").textContent=dateLabel(timeNow());populateCities();document.documentElement.lang=isBn()?"bn":"en"}
 function titleBlock(kicker,title,desc,extra){return '<div class="page-heading"><div><div class="page-kicker">'+safeText(kicker)+'</div><h1>'+safeText(title)+'</h1><p>'+safeText(desc)+'</p></div>'+(extra||"")+'</div>'}
 function countdown(){const now=new Date();const target=fromISO(state.start);const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());const days=Math.ceil((target-today)/86400000);return Math.max(0,days)}
 function prayerCards(){return AR_PRAYERS.filter(p=>p.key!=="sunrise").map(p=>{const value=state.times?timeOnly(state.times[p.key==="fajr"?"Fajr":p.key==="dhuhr"?"Dhuhr":p.key==="asr"?"Asr":p.key==="maghrib"?"Maghrib":"Isha"]):"—";return '<div class="prayer-mini"><div class="prayer-symbol">'+p.symbol+'</div><small>'+t(p.key)+'</small><strong>'+value+'</strong></div>'}).join("")}
+
+async function loadTomorrowPrayerTimes(){
+ const tomorrow=addISODate(currentDateKey(),1),c=cityCoords(),key=state.city+"-"+tomorrow;
+ try{
+  const cached=JSON.parse(sessionStorage.getItem("times-"+key)||"null");
+  if(cached){state.nextDayTimes=cached;return;}
+  const url="https://api.aladhan.com/v1/timings/"+apiDateFromISO(tomorrow)+"?latitude="+c.lat+"&longitude="+c.lon+"&method=1&school=1";
+  const res=await fetch(url);if(!res.ok)throw new Error("Tomorrow timings unavailable");
+  const json=await res.json();if(json.code!==200)throw new Error("Tomorrow timing API error");
+  state.nextDayTimes=json.data.timings;
+  sessionStorage.setItem("times-"+key,JSON.stringify(state.nextDayTimes));
+  updateLiveCountdown();
+ }catch(error){console.warn(error);}
+}
+function updateLiveCountdown(){
+ const clock=$("#live-countdown");if(!clock)return;
+ if(!state.times){clock.textContent="--:--:--";return;}
+ const today=currentDateKey(),now=Date.now(),fajr=timeOnly(state.times.Fajr),maghrib=timeOnly(state.times.Maghrib);
+ let label="",target=null,targetTime="",targetDay=today;
+ if(now<dhakaTimestamp(today,fajr)){
+  label=isRamadanDate(today)?(isBn()?"সেহরি শেষ হতে বাকি":"Time until Sehri ends"):(isBn()?"পরবর্তী ফজর":"Next Fajr");
+  target=dhakaTimestamp(today,fajr);targetTime=fajr;
+ }else if(now<dhakaTimestamp(today,maghrib)){
+  label=isRamadanDate(today)?(isBn()?"ইফতার হতে বাকি":"Time until Iftar"):(isBn()?"পরবর্তী মাগরিব":"Next Maghrib");
+  target=dhakaTimestamp(today,maghrib);targetTime=maghrib;
+ }else{
+  label=isRamadanDate(today)?(isBn()?"আগামী সেহরি শেষ হতে বাকি":"Time until tomorrow's Sehri"):(isBn()?"আগামী ফজর":"Tomorrow's Fajr");
+  targetDay=addISODate(today,1);
+  if(!state.nextDayTimes){loadTomorrowPrayerTimes();clock.textContent="--:--:--";const labelEl=$("#live-event-label");if(labelEl)labelEl.textContent=label;return;}
+  targetTime=timeOnly(state.nextDayTimes.Fajr);target=dhakaTimestamp(targetDay,targetTime);
+ }
+ const seconds=Math.max(0,Math.floor((target-now)/1000)),hours=Math.floor(seconds/3600),minutes=Math.floor((seconds%3600)/60),secs=seconds%60;
+ clock.textContent=[hours,minutes,secs].map(v=>String(v).padStart(2,"0")).join(":");
+ const labelEl=$("#live-event-label"),timeEl=$("#live-event-time"),status=$("#live-ramadan-status");
+ if(labelEl)labelEl.textContent=label;
+ if(timeEl)timeEl.textContent=(isBn()?"সময়: ":"At: ")+targetTime+" · "+targetDay;
+ if(status)status.textContent=isRamadanDate(today)?(isBn()?"রমজান চলছে":"Ramadan is in progress"):(isBn()?"রমজান শুরুর আগে/পরে":"Outside Ramadan dates");
+}
 function renderHome(){
  const days=countdown(),start=fromISO(state.start);
  const dateText=new Intl.DateTimeFormat(isBn()?"bn-BD":"en-GB",{day:"numeric",month:"long",year:"numeric"}).format(start);
  return titleBlock("RAMADAN 1448 • 2027",t("greeting"),t("homeDesc"),'<span class="pill"><span class="dot"></span>'+safeText(cityName())+'</span>')+
  '<section class="hero"><div class="hero-copy"><div class="hero-tag">✦ RAMADAN KAREEM • 1448 AH</div><h1>'+t("greeting")+'<br><span style="color:var(--gold2)">A month of mercy & renewal</span></h1><p>'+t("homeDesc")+'</p><p class="hero-note">'+t("provisional")+'</p></div><div class="countdown-panel"><div><small>'+t("daysLeft")+'</small><strong class="countdown-number">'+days+'</strong><span class="countdown-caption">'+(isBn()?"রমজান শুরু হতে":"until Ramadan begins")+'</span></div><div class="hero-date">'+t("ramadanDate")+'<br><strong>'+dateText+'</strong></div></div></section>'+
+ '<section class="fasting-live panel"><div class="live-top"><div><span class="live-eyebrow">LIVE • RAMADAN 1448</span><h2 id="live-event-label">পরবর্তী ওয়াক্ত / Next prayer</h2><p id="live-ramadan-status">—</p></div><div class="live-clock-wrap"><span class="live-clock-icon">◷</span><strong id="live-countdown">--:--:--</strong><small id="live-event-time">—</small></div></div><div class="live-bottom"><span>✦ Your local district schedule</span><span>Bangladesh • UTC+6</span></div></section>'+
+ '<section class="official-timetable panel"><div><span class="page-kicker">ISLAMIC FOUNDATION • 1448 AH</span><h3>৬৪ জেলার রমজান সময়সূচি / 64-district Ramadan timetable</h3><p>নিজ জেলার PDF সময়সূচি দেখুন / Open your district’s timetable PDF</p></div><a class="primary-btn" href="https://www.kivabe.com/ramadan/islamic-foundation/all.php" target="_blank" rel="noopener noreferrer">PDF Directory ↗</a></section>'+
  '<section class="stats-grid"><div class="stat-card"><div class="stat-icon">☾</div><div><span class="stat-label">'+t("ramadanDate")+'</span><strong class="stat-value">'+(isBn()?"৯ ফেব্রু":"9 Feb")+'</strong><span class="stat-sub">'+(isBn()?"সম্ভাব্য":"provisional")+'</span></div></div><div class="stat-card"><div class="stat-icon">⌖</div><div><span class="stat-label">'+t("city")+'</span><strong class="stat-value">'+safeText(cityName())+'</strong><span class="stat-sub">Bangladesh</span></div></div><div class="stat-card"><div class="stat-icon">◷</div><div><span class="stat-label">'+t("today")+'</span><strong class="stat-value">'+dateLabel(timeNow()).split(" ").slice(0,2).join(" ")+'</strong><span class="stat-sub">'+(isBn()?"স্থানীয় তারিখ":"Local date")+'</span></div></div><div class="stat-card"><div class="stat-icon">۞</div><div><span class="stat-label">Hijri</span><strong class="stat-value">1448 AH</strong><span class="stat-sub">Ramadan year</span></div></div></section>'+
  '<div class="section-row"><h2>'+t("prayerToday")+'</h2><button class="text-link" data-page="prayer">'+t("seeAll")+' ↗</button></div><div class="prayer-strip">'+prayerCards()+'</div>'+
  '<div class="section-row"><h2>'+t("quickAccess")+'</h2></div><div class="quick-grid"><button class="feature-card" data-page="calendar"><span class="feature-icon">▦</span><strong>'+t("calendar")+'</strong><small>'+t("calendarDesc")+'</small></button><button class="feature-card" data-page="quran"><span class="feature-icon">۞</span><strong>'+t("quran")+'</strong><small>'+t("quranDesc")+'</small></button><button class="feature-card" data-page="duas"><span class="feature-icon">✧</span><strong>'+t("duas")+'</strong><small>'+t("duaDesc")+'</small></button><button class="feature-card" data-page="tools"><span class="feature-icon">◎</span><strong>'+t("tools")+'</strong><small>'+t("toolsDesc")+'</small></button></div>'+
@@ -78,7 +134,7 @@ async function loadPrayerTimes(){
  }catch(err){console.warn(err);const el=$("#prayer-loading");if(el)el.textContent=t("scheduleUnavailable")}
 }
 function renderCalendar(){return titleBlock("RAMADAN 1448 AH",t("ramadanCalendar"),t("calendarIntro"))+
- '<div class="panel"><div class="toolbar" style="justify-content:space-between;margin-bottom:14px"><div><strong>'+safeText(dateLabel(fromISO(state.start)))+'</strong><div class="small muted">'+t("startProvisional")+'</div></div><button class="secondary-btn" id="reload-calendar">↻ '+t("refresh")+'</button></div><div id="calendar-status" class="empty-state">'+t("scheduleLoading")+'</div><div class="table-wrap"><table id="calendar-table"><thead><tr><th>'+t("ramadanDay")+'</th><th>'+t("date")+'</th><th>'+t("sehri")+'</th><th>'+t("iftar")+'</th><th>'+t("fajr")+' / '+t("maghrib")+'</th></tr></thead><tbody></tbody></table></div></div><div class="note" style="margin-top:14px">'+t("calculationNote")+'</div>'}
+ '<div class="official-timetable panel"><div><span class="page-kicker">ISLAMIC FOUNDATION • 2027</span><h3>৬৪ জেলার PDF সময়সূচি / 64-district PDF timetable</h3><p>জেলা অনুযায়ী প্রকাশিত সময়সূচি মিলিয়ে নিন / Verify your district’s published timetable</p></div><a class="primary-btn" href="https://www.kivabe.com/ramadan/islamic-foundation/all.php" target="_blank" rel="noopener noreferrer">PDF Directory ↗</a></div><div class="panel"><div class="toolbar" style="justify-content:space-between;margin-bottom:14px"><div><strong>'+safeText(dateLabel(fromISO(state.start)))+'</strong><div class="small muted">'+t("startProvisional")+'</div></div><button class="secondary-btn" id="reload-calendar">↻ '+t("refresh")+'</button></div><div id="calendar-status" class="empty-state">'+t("scheduleLoading")+'</div><div class="table-wrap"><table id="calendar-table"><thead><tr><th>'+t("ramadanDay")+'</th><th>'+t("date")+'</th><th>'+t("sehri")+'</th><th>'+t("iftar")+'</th><th>'+t("fajr")+' / '+t("maghrib")+'</th></tr></thead><tbody></tbody></table></div></div><div class="note" style="margin-top:14px">'+t("calculationNote")+'</div>'}
 async function getMonthData(y,m){
  const id=y+"-"+m;if(state.calendarData[id])return state.calendarData[id];
  const c=cityCoords(),url="https://api.aladhan.com/v1/calendar?latitude="+c.lat+"&longitude="+c.lon+"&method=1&school=1&month="+m+"&year="+y;
@@ -96,7 +152,7 @@ async function loadCalendar(){
  }catch(err){console.warn(err);const status=$("#calendar-status");if(status)status.textContent=t("scheduleUnavailable")}
 }
 function renderQuran(){return titleBlock("AL-QURAN • RECITATION",t("quran"),t("quranIntro"))+
- '<div class="quran-layout"><div class="panel"><input class="field" id="surah-search" placeholder="'+(isBn()?"সূরা খুঁজুন…":"Search surah…")+'" style="width:100%;margin-bottom:12px"><div class="surah-list" id="surah-list"><div class="empty-state">'+t("loadingQuran")+'</div></div></div><div class="panel"><div class="toolbar" style="justify-content:space-between"><div><h3 id="surah-title" style="margin:0">'+t("chooseSurah")+'</h3><small id="surah-meta" class="muted"></small></div><span class="pill">۞  القرآن</span></div><div id="verses" style="margin-top:12px"><div class="empty-state">'+t("loadingQuran")+'</div></div></div></div>'}
+ '<div class="quran-layout"><div class="panel"><input class="field" id="surah-search" placeholder="'+(isBn()?"সূরা খুঁজুন…":"Search surah…")+'" style="width:100%;margin-bottom:12px"><div class="surah-list" id="surah-list"><div class="empty-state">'+t("loadingQuran")+'</div></div></div><div class="panel"><div class="toolbar" style="justify-content:space-between"><div><h3 id="surah-title" style="margin:0">'+t("chooseSurah")+'</h3><small id="surah-meta" class="muted"></small></div><span class="pill">۞  القرآن</span></div><div id="quran-cache-status" class="small muted" style="margin-top:10px"></div><div id="verses" style="margin-top:12px"><div class="empty-state">'+t("loadingQuran")+'</div></div></div></div>'}
 async function loadSurahs(){
  try{const r=await fetch("https://api.alquran.cloud/v1/surah");if(!r.ok)throw new Error("surah list");const j=await r.json();state.surahs=j.data||[];renderSurahList();await loadSurah(state.surahNumber)}catch(e){console.warn(e);const list=$("#surah-list");if(list)list.innerHTML='<div class="empty-state">'+t("quranUnavailable")+'</div>'}
 }
@@ -107,14 +163,21 @@ function renderSurahList(filter=""){
 }
 async function loadSurah(n){
  state.surahNumber=Number(n);renderSurahList($("#surah-search")?$("#surah-search").value:"");
- const title=$("#surah-title"),meta=$("#surah-meta"),verses=$("#verses");if(!verses)return;
+ const title=$("#surah-title"),meta=$("#surah-meta"),verses=$("#verses"),cacheStatus=$("#quran-cache-status");if(!verses)return;
  title.textContent=t("loadingQuran");verses.innerHTML='<div class="empty-state"><span class="loader"></span></div>';
+ const edition=isBn()?"bn.bengali":"en.sahih",apiUrl="https://api.alquran.cloud/v1/surah/"+n+"/editions/quran-uthmani,"+edition,cacheKey=new URL("./quran-cache/surah-"+n+"-"+edition+".json",location.href).href;
+ let j=null,offline=false;
  try{
-  const edition=isBn()?"bn.bengali":"en.sahih";
-  const r=await fetch("https://api.alquran.cloud/v1/surah/"+n+"/editions/quran-uthmani,"+edition);if(!r.ok)throw new Error("surah");const j=await r.json();
-  const ar=j.data[0],tr=j.data[1];title.textContent=ar.englishName+" • "+ar.name;meta.textContent=ar.numberOfAyahs+" "+(isBn()?"আয়াত":"verses")+" · "+ar.revelationType;
-  verses.innerHTML=ar.ayahs.map((a,i)=>'<article class="verse-card"><span class="verse-number">'+a.numberInSurah+'</span><div class="arabic" dir="rtl">'+safeText(a.text)+'</div><div class="translation">'+safeText(tr.ayahs[i]?tr.ayahs[i].text:"")+'</div></article>').join("");
- }catch(e){console.warn(e);title.textContent=t("quran");verses.innerHTML='<div class="empty-state">'+t("quranUnavailable")+'</div>'}
+  const r=await fetch(apiUrl);if(!r.ok)throw new Error("surah");j=await r.json();
+  if("caches" in window){const cache=await caches.open("ramadan-quran-cache-v2");await cache.put(cacheKey,new Response(JSON.stringify(j),{headers:{"Content-Type":"application/json"}}));}
+ }catch(e){
+  console.warn("Quran network unavailable; trying saved Surah",e);
+  try{const cache=await caches.open("ramadan-quran-cache-v2"),saved=await cache.match(cacheKey);if(saved){j=await saved.json();offline=true;}}catch(cacheError){console.warn(cacheError);}
+ }
+ if(!j||!j.data||!j.data[0]||!j.data[1]){title.textContent=t("quran");verses.innerHTML='<div class="empty-state">'+t("quranUnavailable")+'</div>';return;}
+ const ar=j.data[0],tr=j.data[1];title.textContent=ar.englishName+" • "+ar.name;meta.textContent=ar.numberOfAyahs+" "+(isBn()?"আয়াত":"verses")+" · "+ar.revelationType;
+ verses.innerHTML=ar.ayahs.map((a,i)=>'<article class="verse-card"><span class="verse-number">'+a.numberInSurah+'</span><div class="arabic" dir="rtl">'+safeText(a.text)+'</div><div class="translation">'+safeText(tr.ayahs[i]?tr.ayahs[i].text:"")+'</div></article>').join("");
+ if(cacheStatus)cacheStatus.textContent=offline?(isBn()?"অফলাইন কপি থেকে দেখানো হচ্ছে।":"Showing saved offline copy."):(isBn()?"এই সূরাটি এই ডিভাইসে অফলাইনের জন্য সংরক্ষিত হয়েছে।":"This Surah is now saved on this device for offline reading.");
 }
 function renderDuas(){
  return titleBlock("DUA • DHIKR",t("duas"),t("duaIntro"))+'<div class="dua-grid">'+DUAS.map(d=>'<article class="dua-card"><h3>'+safeText(d.title[state.lang])+'</h3><div class="dua-context">'+safeText(d.context)+'</div><div class="arabic" dir="rtl">'+d.ar+'</div><div class="translit">'+safeText(d.trans)+'</div><div class="meaning">'+safeText(d.meaning[state.lang])+'</div></article>').join("")+'</div><div class="note" style="margin-top:16px">'+(isBn()?"দোয়ার অর্থ ও সূত্র প্রয়োজনে নির্ভরযোগ্য আলেমের কাছে যাচাই করে নিন।":"Please verify supplication wording and references with a qualified scholar when needed.")+'</div>';
