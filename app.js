@@ -25,6 +25,10 @@ const DUAS = [
 let DISTRICT_INDEX=[];
 let DIVISION_INDEX=[];
 let SURAH_REQUEST_ID = 0;
+let PRAYER_REQUEST_ID = 0;
+let TOMORROW_REQUEST_ID = 0;
+let CALENDAR_REQUEST_ID = 0;
+let QIBLA_REQUEST_ID = 0;
 const DIVISION_ALIASES = Object.freeze({ Chattagram: "Chattogram", Barisal: "Barishal" });
 const DISTRICT_ALIASES = Object.freeze({
   Comilla: "Cumilla",
@@ -125,18 +129,28 @@ function prayerCards(){return AR_PRAYERS.filter(p=>p.key!=="sunrise").map(p=>{co
 
 async function loadTomorrowPrayerTimes(){
  if(state.nextDayLoading||(state.nextDayAttemptAt&&Date.now()-state.nextDayAttemptAt<60000))return;
- const tomorrow=addISODate(currentDateKey(),1),c=cityCoords(),key=state.city+"-"+tomorrow;
+ const requestId=++TOMORROW_REQUEST_ID,requestedCity=state.city;
+ const tomorrow=addISODate(currentDateKey(),1),c=CITIES[requestedCity]||CITIES.Dhaka,key=requestedCity+"-"+tomorrow;
  state.nextDayLoading=true;state.nextDayAttemptAt=Date.now();
  try{
   const cached=JSON.parse(sessionStorage.getItem("times-"+key)||"null");
-  if(cached){state.nextDayTimes=cached;return;}
+  if(cached){
+   if(state.city===requestedCity&&requestId===TOMORROW_REQUEST_ID)state.nextDayTimes=cached;
+   return;
+  }
   const url="https://api.aladhan.com/v1/timings/"+apiDateFromISO(tomorrow)+"?latitude="+c.lat+"&longitude="+c.lon+"&method=1&school=1";
   const res=await fetch(url);if(!res.ok)throw new Error("Tomorrow timings unavailable");
   const json=await res.json();if(json.code!==200)throw new Error("Tomorrow timing API error");
+  if(state.city!==requestedCity||requestId!==TOMORROW_REQUEST_ID)return;
   state.nextDayTimes=json.data.timings;
   sessionStorage.setItem("times-"+key,JSON.stringify(state.nextDayTimes));
  }catch(error){console.warn(error);}
- finally{state.nextDayLoading=false;updateLiveCountdown();}
+ finally{
+  if(requestId===TOMORROW_REQUEST_ID){
+   state.nextDayLoading=false;
+   updateLiveCountdown();
+  }
+ }
 }
 function updateLiveCountdown(){
  const clock=$("#live-countdown");if(!clock)return;
@@ -188,32 +202,73 @@ function renderPrayerRows(){
  el.innerHTML=keys.map(k=>{const meta=AR_PRAYERS.find(p=>p.key===({"Fajr":"fajr","Sunrise":"sunrise","Dhuhr":"dhuhr","Asr":"asr","Maghrib":"maghrib","Isha":"isha"}[k]));return '<div class="prayer-row"><div class="prayer-row-left"><span class="symbol">'+meta.symbol+'</span><div><strong>'+t(meta.key)+'</strong><small>'+k+'</small></div></div><time>'+displayTime(state.times[k])+'</time></div>'}).join("");
 }
 async function loadPrayerTimes(){
- const coords=cityCoords(),date=apiDateFromISO(currentDateKey()),key=state.city+"-"+currentDateKey();
+ const requestId=++PRAYER_REQUEST_ID,requestedCity=state.city;
+ const coords=CITIES[requestedCity]||CITIES.Dhaka,date=apiDateFromISO(currentDateKey()),key=requestedCity+"-"+currentDateKey();
  try{
   const cached=JSON.parse(sessionStorage.getItem("times-"+key)||"null");
-  if(cached){state.times=cached;state.prayerDate=currentDateKey();renderPrayerRows();if(state.page==="home"){const strip=$(".prayer-strip");if(strip)strip.innerHTML=prayerCards();updateLiveCountdown();}return}
+  if(requestId!==PRAYER_REQUEST_ID||state.city!==requestedCity)return;
+  if(cached){
+   state.times=cached;state.prayerDate=currentDateKey();renderPrayerRows();
+   if(state.page==="home"){
+    const strip=$(".prayer-strip");if(strip)strip.innerHTML=prayerCards();
+    updateLiveCountdown();
+   }
+   return;
+  }
   const url="https://api.aladhan.com/v1/timings/"+date+"?latitude="+coords.lat+"&longitude="+coords.lon+"&method=1&school=1";
-  const res=await fetch(url);if(!res.ok)throw new Error("API "+res.status);const json=await res.json();if(json.code!==200)throw new Error("Prayer API error");
-  state.times=json.data.timings;state.prayerDate=currentDateKey();state.nextDayTimes=null;sessionStorage.setItem("times-"+key,JSON.stringify(state.times));renderPrayerRows();if(state.page==="home"){const strip=$(".prayer-strip");if(strip)strip.innerHTML=prayerCards();updateLiveCountdown();}
- }catch(err){console.warn(err);const el=$("#prayer-loading");if(el)el.textContent=t("scheduleUnavailable")}
+  const res=await fetch(url);if(!res.ok)throw new Error("API "+res.status);
+  const json=await res.json();if(json.code!==200)throw new Error("Prayer API error");
+  if(requestId!==PRAYER_REQUEST_ID||state.city!==requestedCity)return;
+  state.times=json.data.timings;state.prayerDate=currentDateKey();state.nextDayTimes=null;
+  sessionStorage.setItem("times-"+key,JSON.stringify(state.times));renderPrayerRows();
+  if(state.page==="home"){
+   const strip=$(".prayer-strip");if(strip)strip.innerHTML=prayerCards();
+   updateLiveCountdown();
+  }
+ }catch(err){
+  if(requestId!==PRAYER_REQUEST_ID||state.city!==requestedCity)return;
+  console.warn(err);const el=$("#prayer-loading");if(el)el.textContent=t("scheduleUnavailable");
+ }
 }
 function renderCalendar(){return titleBlock("RAMADAN 1448 AH",t("ramadanCalendar"),t("calendarIntro"))+
  '<div class="official-timetable panel"><div><span class="page-kicker">ISLAMIC FOUNDATION • 2027</span><h3>৬৪ জেলার PDF সময়সূচি / 64-district PDF timetable</h3><p>জেলা অনুযায়ী প্রকাশিত সময়সূচি মিলিয়ে নিন / Verify your district’s published timetable</p></div><a class="primary-btn" href="https://www.kivabe.com/ramadan/islamic-foundation/all.php" target="_blank" rel="noopener noreferrer">PDF Directory ↗</a></div><div class="panel"><div class="toolbar" style="justify-content:space-between;margin-bottom:14px"><div><strong>'+safeText(dateLabel(fromISO(state.start)))+'</strong><div class="small muted">'+t("startProvisional")+'</div></div><button class="secondary-btn" id="reload-calendar">↻ '+t("refresh")+'</button></div><div id="calendar-status" class="empty-state">'+t("scheduleLoading")+'</div><div class="table-wrap"><table id="calendar-table"><thead><tr><th>'+t("ramadanDay")+'</th><th>'+t("date")+'</th><th>'+t("sehri")+'</th><th>'+t("iftar")+'</th><th>'+t("fajr")+' / '+t("maghrib")+'</th></tr></thead><tbody></tbody></table></div></div><div class="note" style="margin-top:14px">'+t("calculationNote")+'</div>'}
-async function getMonthData(y,m){
- const id=y+"-"+m;if(state.calendarData[id])return state.calendarData[id];
- const c=cityCoords(),url="https://api.aladhan.com/v1/calendar?latitude="+c.lat+"&longitude="+c.lon+"&method=1&school=1&month="+m+"&year="+y;
- const res=await fetch(url);if(!res.ok)throw new Error("Calendar API "+res.status);const json=await res.json();if(json.code!==200)throw new Error("Calendar API error");
- const data={};(json.data||[]).forEach(row=>{const parts=row.date.gregorian.date.split("-");const iso=parts[2]+"-"+parts[1]+"-"+parts[0];data[iso]=row.timings});state.calendarData[id]=data;return data;
+async function getMonthData(y,m,requestedCity=state.city){
+ const id=requestedCity+"-"+y+"-"+m;if(state.calendarData[id])return state.calendarData[id];
+ const c=CITIES[requestedCity]||CITIES.Dhaka;
+ const url="https://api.aladhan.com/v1/calendar?latitude="+c.lat+"&longitude="+c.lon+"&method=1&school=1&month="+m+"&year="+y;
+ const res=await fetch(url);if(!res.ok)throw new Error("Calendar API "+res.status);
+ const json=await res.json();if(json.code!==200)throw new Error("Calendar API error");
+ const data={};(json.data||[]).forEach(row=>{
+  const parts=row.date.gregorian.date.split("-");
+  const iso=parts[2]+"-"+parts[1]+"-"+parts[0];
+  data[iso]=row.timings;
+ });
+ if(state.city===requestedCity)state.calendarData[id]=data;
+ return data;
 }
 async function loadCalendar(){
- const start=fromISO(state.start),dates=Array.from({length:30},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return d});
+ const requestId=++CALENDAR_REQUEST_ID,requestedCity=state.city;
+ const start=fromISO(state.start),dates=Array.from({length:30},(_,i)=>{
+  const d=new Date(start);d.setDate(start.getDate()+i);return d;
+ });
  const months=[...new Set(dates.map(d=>d.getFullYear()+"-"+(d.getMonth()+1)))];
  try{
-  await Promise.all(months.map(id=>{const [y,m]=id.split("-").map(Number);return getMonthData(y,m)}));
+  await Promise.all(months.map(id=>{
+   const [y,m]=id.split("-").map(Number);
+   return getMonthData(y,m,requestedCity);
+  }));
+  if(requestId!==CALENDAR_REQUEST_ID||state.city!==requestedCity)return;
   const tbody=$("#calendar-table tbody");if(!tbody)return;
-  tbody.innerHTML=dates.map((d,i)=>{const iso=localISO(d),key=d.getFullYear()+"-"+(d.getMonth()+1),data=state.calendarData[key]||{},timings=data[iso];return '<tr class="'+(iso===currentDateKey()?"today-row":"")+'"><td><strong>'+String(i+1).padStart(2,"0")+'</strong></td><td>'+safeText(new Intl.DateTimeFormat(isBn()?"bn-BD":"en-GB",{weekday:"short",day:"numeric",month:"short"}).format(d))+'</td><td>'+(timings?displayTime(timings.Fajr):"—")+'</td><td>'+(timings?displayTime(timings.Maghrib):"—")+'</td><td>'+(timings?displayTime(timings.Fajr)+" / "+displayTime(timings.Maghrib):t("scheduleUnavailable"))+'</td></tr>'}).join("");
+  tbody.innerHTML=dates.map((d,i)=>{
+   const iso=localISO(d),monthKey=requestedCity+"-"+d.getFullYear()+"-"+(d.getMonth()+1);
+   const data=state.calendarData[monthKey]||{},timings=data[iso];
+   return '<tr class="'+(iso===currentDateKey()?"today-row":"")+'"><td><strong>'+String(i+1).padStart(2,"0")+'</strong></td><td>'+safeText(new Intl.DateTimeFormat(isBn()?"bn-BD":"en-GB",{weekday:"short",day:"numeric",month:"short"}).format(d))+'</td><td>'+(timings?safeText(displayTime(timings.Fajr)):"—")+'</td><td>'+(timings?safeText(displayTime(timings.Maghrib)):"—")+'</td><td>'+(timings?safeText(displayTime(timings.Fajr))+" / "+safeText(displayTime(timings.Maghrib)):t("scheduleUnavailable"))+'</td></tr>';
+  }).join("");
   $("#calendar-status").textContent=isBn()?"AlAdhan-এর হিসাবভিত্তিক সময় • স্থানীয় সময়সূচির সঙ্গে মিলিয়ে নিন":"Calculated by AlAdhan • verify with your local timetable";
- }catch(err){console.warn(err);const status=$("#calendar-status");if(status)status.textContent=t("scheduleUnavailable")}
+ }catch(err){
+  if(requestId!==CALENDAR_REQUEST_ID||state.city!==requestedCity)return;
+  console.warn(err);const status=$("#calendar-status");if(status)status.textContent=t("scheduleUnavailable");
+ }
 }
 function renderQuran(){return titleBlock("AL-QURAN • RECITATION",t("quran"),t("quranIntro"))+
  '<div class="quran-layout"><div class="panel"><input class="field" id="surah-search" placeholder="'+(isBn()?"সূরা খুঁজুন…":"Search surah…")+'" style="width:100%;margin-bottom:12px"><div class="surah-list" id="surah-list"><div class="empty-state">'+t("loadingQuran")+'</div></div></div><div class="panel"><div class="toolbar" style="justify-content:space-between"><div><h3 id="surah-title" style="margin:0">'+t("chooseSurah")+'</h3><small id="surah-meta" class="muted"></small></div><span class="pill">۞  القرآن</span></div><div id="quran-cache-status" class="small muted" style="margin-top:10px"></div><div id="verses" style="margin-top:12px"><div class="empty-state">'+t("loadingQuran")+'</div></div></div></div>'}
@@ -258,7 +313,7 @@ async function loadSurah(n){
  state.surahNumber=Math.min(114,Math.max(1,Number(n)||1));renderSurahList($("#surah-search")?$("#surah-search").value:"");
  const title=$("#surah-title"),meta=$("#surah-meta"),verses=$("#verses"),cacheStatus=$("#quran-cache-status");if(!verses)return;
  title.textContent=t("loadingQuran");verses.innerHTML='<div class="empty-state"><span class="loader"></span></div>';
- const edition=isBn()?"bn.bengali":"en.sahih",apiUrl="https://api.alquran.cloud/v1/surah/"+n+"/editions/quran-uthmani,"+edition,cacheKey=new URL("./quran-cache/surah-"+n+"-"+edition+".json",location.href).href;
+ const edition=isBn()?"bn.bengali":"en.sahih",apiUrl="https://api.alquran.cloud/v1/surah/"+state.surahNumber+"/editions/quran-uthmani,"+edition,cacheKey=new URL("./quran-cache/surah-"+state.surahNumber+"-"+edition+".json",location.href).href;
  let j=null,offline=false;
  try{
   const r=await fetch(apiUrl);if(!r.ok)throw new Error("surah");j=await r.json();
@@ -327,8 +382,26 @@ function calculateZakat(){
  $("#z-base").textContent=nisab>0?(assets>=nisab?(isBn()?"যাকাতযোগ্য সম্পদ: ":"Zakatable net assets: ")+new Intl.NumberFormat(isBn()?"bn-BD":"en-BD",{style:"currency",currency:"BDT"}).format(Math.max(0,assets)):(isBn()?"সম্পদ নিসাবের নিচে।":"Assets are below the entered nisab.")):(isBn()?"হিসাবের জন্য নিসাব সীমা লিখুন।":"Enter the nisab threshold to calculate.");
 }
 async function loadQibla(){
- const c=cityCoords();$("#qibla-degree").textContent="…";
- try{const r=await fetch("https://api.aladhan.com/v1/qibla/"+c.lat+"/"+c.lon);if(!r.ok)throw new Error("qibla");const j=await r.json();state.qibla=j.data.direction;$("#qibla-degree").textContent=Math.round(state.qibla)+"°";$("#qibla-arrow").style.setProperty("--qibla-angle",state.qibla+"deg");$("#qibla-arrow").style.transform="rotate("+state.qibla+"deg)"}catch(e){$("#qibla-degree").textContent=t("notAvailable")}
+ const requestId=++QIBLA_REQUEST_ID,requestedCity=state.city,c=CITIES[requestedCity]||CITIES.Dhaka;
+ const initialDegree=$("#qibla-degree");if(initialDegree)initialDegree.textContent="…";
+ try{
+  const response=await fetch("https://api.aladhan.com/v1/qibla/"+c.lat+"/"+c.lon);
+  if(!response.ok)throw new Error("Qibla API "+response.status);
+  const json=await response.json();
+  const direction=Number(json&&json.data&&json.data.direction);
+  if(!Number.isFinite(direction))throw new Error("Invalid Qibla response");
+  if(requestId!==QIBLA_REQUEST_ID||state.city!==requestedCity)return;
+  const degree=$("#qibla-degree"),arrow=$("#qibla-arrow");
+  if(!degree||!arrow)return;
+  state.qibla=direction;
+  degree.textContent=Math.round(direction)+"°";
+  arrow.style.setProperty("--qibla-angle",direction+"deg");
+  arrow.style.transform="rotate("+direction+"deg)";
+ }catch(error){
+  if(requestId!==QIBLA_REQUEST_ID||state.city!==requestedCity)return;
+  const degree=$("#qibla-degree");if(degree)degree.textContent=t("notAvailable");
+  console.warn(error);
+ }
 }
 function changePage(page){state.page=page;render();$("#app").focus({preventScroll:true});window.scrollTo({top:0,behavior:"smooth"})}
 function saveSettings(){
