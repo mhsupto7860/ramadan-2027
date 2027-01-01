@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "Ramadan 2027 — Your Ramadan Companion",
+  "short_name": "Ramadan 2027",
+  "description": "Bangla and English Ramadan companion for prayer times, Quran, duas and worship tracking.",
+  "lang": "bn",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071c19",
+  "theme_color": "#0a241f",
+  "orientation": "portrait-primary",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
