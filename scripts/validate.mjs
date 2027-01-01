@@ -22,7 +22,7 @@ const expectedCounts = {
 assert.equal(districts.length, 64, "The district index must contain exactly 64 districts.");
 assert.equal(new Set(districts.map((item) => item.name)).size, 64, "District identifiers must be unique.");
 
-const counts = Object.create(null);
+const counts = {};
 for (const district of districts) {
   assert.ok(district.name && district.bn_name, "Every district needs Bangla and English names.");
   assert.ok(district.division && district.division_bn, "Every district needs Bangla and English division names.");
@@ -52,9 +52,18 @@ assert.ok(header.includes('id="top-city"'), "District selector must be in the he
 assert.ok(header.indexOf('id="top-division"') < header.indexOf('id="top-city"'), "Division selector must appear before district selector.");
 assert.ok(!app.includes("setting-division") && !app.includes("setting-city"), "Obsolete Settings location selectors must not return.");
 
-assert.ok(html.includes('src="./time-utils.js?v=9"'), "The time utility module must load.");
-assert.ok(html.indexOf('time-utils.js?v=9') < html.indexOf('app.js?v=9'), "Time utilities must load before the main application.");
-assert.ok(html.includes('href="./styles.css?v=9"'), "Stylesheet cache version must be updated.");
+const utilityVersion = html.match(/src="\.\/time-utils\.js\?v=(\d+)"/);
+const appVersion = html.match(/src="\.\/app\.js\?v=(\d+)"/);
+const cssVersion = html.match(/href="\.\/styles\.css\?v=(\d+)"/);
+const workerVersion = worker.match(/const CACHE_NAME = "ramadan-2027-app-v(\d+)"/);
+const registrationVersion = app.match(/register\("\.\/service-worker\.js\?v=(\d+)"/);
+
+assert.ok(utilityVersion && appVersion && cssVersion && workerVersion && registrationVersion, "Versioned PWA assets and service worker must be present.");
+assert.equal(utilityVersion[1], appVersion[1], "App and time utility versions must match.");
+assert.equal(utilityVersion[1], cssVersion[1], "All client asset versions must match.");
+assert.equal(utilityVersion[1], workerVersion[1], "Service worker cache version must match client assets.");
+assert.equal(utilityVersion[1], registrationVersion[1], "Service worker registration version must match client assets.");
+assert.ok(html.indexOf("time-utils.js?v=") < html.indexOf("app.js?v="), "Time utilities must load before the main application.");
 assert.ok(app.includes("window.RamadanTime.formatPrayerTime"), "The app must use the tested 12-hour formatter.");
 assert.ok(app.includes("timeOnly(state.times[field])"), "Reminder calculations must use the original API time.");
 assert.ok(app.includes("window.RamadanTime.parseTime(target)"), "Reminder calculations must validate raw time values.");
@@ -67,8 +76,8 @@ assert.ok(html.includes('class="skip-link"'), "A skip-to-content link is require
 assert.ok(manifest.name && manifest.short_name && manifest.start_url && manifest.scope, "PWA manifest metadata is incomplete.");
 assert.ok(manifest.icons.some((icon) => icon.src === "./icon.svg"), "PWA icon reference is missing.");
 assert.ok(worker.includes("./time-utils.js"), "Service worker must cache the time utility module.");
-assert.ok(worker.includes("ramadan-2027-app-v9"), "Service worker cache version must be updated.");
+assert.ok(worker.includes("time-utils.js"), "Service worker must precache the time utility module.");
 assert.ok(read("README.md").includes("npm run ci"), "README must document the project validation command.");
 assert.equal(packageJson.license, "MIT", "Package metadata and repository license must agree.");
 
-console.log("Repository validation passed: 8 divisions, 64 unique districts, header selectors, PWA shell and accessibility checks.");
+console.log("Repository validation passed: 8 divisions, 64 unique districts, versioned PWA assets, header selectors and accessibility checks.");
