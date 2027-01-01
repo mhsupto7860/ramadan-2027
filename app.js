@@ -22,7 +22,7 @@ const DUAS = [
  {title:{bn:"আল্লাহর যিকিরে সাহায্য",en:"Help in remembering Allah"},context:"আবু দাউদ • ১৫২২",ar:"اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",trans:"Allahumma a'inni ala dhikrika wa shukrika wa husni ibadatik",meaning:{bn:"হে আল্লাহ, আপনার যিকির, শুকরিয়া ও সুন্দরভাবে ইবাদত করতে আমাকে সাহায্য করুন।",en:"O Allah, help me to remember You, thank You and worship You in the best manner."}},
  {title:{bn:"ইফতারের সময়ের দোয়া",en:"Supplication at Iftar"},context:"আবু দাউদ • ২৩৫৭",ar:"ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ",trans:"Dhahaba adh-dhama'u wabtallatil-'urooqu wa thabatal-ajru in sha Allah",meaning:{bn:"পিপাসা দূর হলো, শিরা-উপশিরা সিক্ত হলো এবং আল্লাহ চাইলে প্রতিদান নিশ্চিত হলো।",en:"The thirst has gone, the veins are moistened and the reward is confirmed, if Allah wills."}}
 ];
-const state = {lang:localStorage.getItem("ramadan-lang")||"bn",city:localStorage.getItem("ramadan-city")||"Dhaka",start:localStorage.getItem("ramadan-start")||RAMADAN_DEFAULT,theme:localStorage.getItem("ramadan-theme")||"dark",page:"home",tool:"tasbih",times:null,nextDayTimes:null,prayerDate:null,calendarData:{},surahs:null,surahNumber:1,tasbih:Number(localStorage.getItem("ramadan-tasbih")||0),qibla:null,installPrompt:null,liveTimer:null,reminderMinutes:Number(localStorage.getItem("ramadan-reminder-minutes")||10)};
+const state = {lang:localStorage.getItem("ramadan-lang")||"bn",city:localStorage.getItem("ramadan-city")||"Dhaka",start:localStorage.getItem("ramadan-start")||RAMADAN_DEFAULT,theme:localStorage.getItem("ramadan-theme")||"dark",page:"home",tool:"tasbih",times:null,nextDayTimes:null,nextDayLoading:false,nextDayAttemptAt:0,prayerDate:null,calendarData:{},surahs:null,surahNumber:1,tasbih:Number(localStorage.getItem("ramadan-tasbih")||0),qibla:null,installPrompt:null,liveTimer:null,reminderMinutes:Number(localStorage.getItem("ramadan-reminder-minutes")||10)};
 const requestedPage=new URLSearchParams(location.search).get("page");
 if(["home","calendar","prayer","quran","duas","tools","settings"].includes(requestedPage))state.page=requestedPage;
 const $ = (s,root=document) => root.querySelector(s);
@@ -55,28 +55,30 @@ async function loadDistrictIndex(){
   populateCities();
   const setting=$("#setting-city");
   if(setting){setting.innerHTML=Object.keys(CITIES).map(k=>'<option value="'+k+'">'+safeText(CITIES[k][state.lang])+'</option>').join("");setting.value=state.city;}
-  state.times=null;state.nextDayTimes=null;state.prayerDate=null;
-  if(state.page==="home"||state.page==="prayer")loadPrayerTimes();
+  state.times=null;state.nextDayTimes=null;state.nextDayAttemptAt=0;state.prayerDate=null;state.calendarData={};
+  if(["home","prayer","calendar"].includes(state.page))render();
  }catch(error){console.warn("District list:",error);}
 }
 
 function updateLabels(){ $$("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(DICT[state.lang][key])el.textContent=DICT[state.lang][key]});$("#top-date").textContent=dateLabel(timeNow());populateCities();document.documentElement.lang=isBn()?"bn":"en"}
 function titleBlock(kicker,title,desc,extra){return '<div class="page-heading"><div><div class="page-kicker">'+safeText(kicker)+'</div><h1>'+safeText(title)+'</h1><p>'+safeText(desc)+'</p></div>'+(extra||"")+'</div>'}
-function countdown(){const now=new Date();const target=fromISO(state.start);const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());const days=Math.ceil((target-today)/86400000);return Math.max(0,days)}
+function countdown(){const target=fromISO(state.start),today=fromISO(currentDateKey());const days=Math.round((target-today)/86400000);return Math.max(0,days)}
 function prayerCards(){return AR_PRAYERS.filter(p=>p.key!=="sunrise").map(p=>{const value=state.times?timeOnly(state.times[p.key==="fajr"?"Fajr":p.key==="dhuhr"?"Dhuhr":p.key==="asr"?"Asr":p.key==="maghrib"?"Maghrib":"Isha"]):"—";return '<div class="prayer-mini"><div class="prayer-symbol">'+p.symbol+'</div><small>'+t(p.key)+'</small><strong>'+value+'</strong></div>'}).join("")}
 
 async function loadTomorrowPrayerTimes(){
+ if(state.nextDayLoading||(state.nextDayAttemptAt&&Date.now()-state.nextDayAttemptAt<60000))return;
  const tomorrow=addISODate(currentDateKey(),1),c=cityCoords(),key=state.city+"-"+tomorrow;
+ state.nextDayLoading=true;state.nextDayAttemptAt=Date.now();
  try{
   const cached=JSON.parse(sessionStorage.getItem("times-"+key)||"null");
-  if(cached){state.nextDayTimes=cached;updateLiveCountdown();return;}
+  if(cached){state.nextDayTimes=cached;return;}
   const url="https://api.aladhan.com/v1/timings/"+apiDateFromISO(tomorrow)+"?latitude="+c.lat+"&longitude="+c.lon+"&method=1&school=1";
   const res=await fetch(url);if(!res.ok)throw new Error("Tomorrow timings unavailable");
   const json=await res.json();if(json.code!==200)throw new Error("Tomorrow timing API error");
   state.nextDayTimes=json.data.timings;
   sessionStorage.setItem("times-"+key,JSON.stringify(state.nextDayTimes));
-  updateLiveCountdown();
  }catch(error){console.warn(error);}
+ finally{state.nextDayLoading=false;updateLiveCountdown();}
 }
 function updateLiveCountdown(){
  const clock=$("#live-countdown");if(!clock)return;
