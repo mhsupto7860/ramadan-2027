@@ -37,17 +37,19 @@
     }).format(parsed.minute);
 
     if (language === "bn") {
-      const period = parsed.hour < 5
+      const period = parsed.hour < 4
         ? "রাত"
-        : parsed.hour < 12
-          ? "সকাল"
-          : parsed.hour < 15
-            ? "দুপুর"
-            : parsed.hour < 18
-              ? "বিকেল"
-              : parsed.hour < 20
-                ? "সন্ধ্যা"
-                : "রাত";
+        : parsed.hour < 6
+          ? "ভোর"
+          : parsed.hour < 12
+            ? "সকাল"
+            : parsed.hour < 15
+              ? "দুপুর"
+              : parsed.hour < 18
+                ? "বিকেল"
+                : parsed.hour < 20
+                  ? "সন্ধ্যা"
+                  : "রাত";
 
       const hourBn = new Intl.NumberFormat("bn-BD", { useGrouping: false }).format(hour12);
       return period + " " + hourBn + ":" + minuteBn;
