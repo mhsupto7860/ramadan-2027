@@ -46,11 +46,17 @@ jobs:
           java-version: "21"
 
       - name: Install Android SDK components
+        shell: bash
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
-          sdkmanager --version
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platforms;android-37" "build-tools;37.0.0"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "Android SDK command-line tools were not found." >&2
+            exit 1
+          fi
+          "$SDKMANAGER" --version
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" "platforms;android-37" "build-tools;37.0.0"
 
       - name: Install Capacitor and image tooling
         run: npm install --no-save --package-lock=false @capacitor/cli@^9 @capacitor/core@^9 @capacitor/android@^9 sharp@latest
