@@ -57,8 +57,9 @@ const state = {
   tasbih: Number.isSafeInteger(savedTasbih) && savedTasbih > 0 ? savedTasbih : 0,
   qibla: null,
   installPrompt: null,
+  installReturnFocus: null,
   isInstalled: window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true,
-  isIOS: /iphone|ipad|ipod/i.test(window.navigator.userAgent || ""),
+  isIOS: /iphone|ipad|ipod/i.test(window.navigator.userAgent || "") || (window.navigator.platform === "MacIntel" && window.navigator.maxTouchPoints > 1),
   installDismissed: localStorage.getItem("ramadan-install-dismissed") === "1",
   liveTimer: null,
   reminderMinutes: Number(localStorage.getItem("ramadan-reminder-minutes") || 10)
@@ -202,16 +203,25 @@ function openInstallModal(){
  if(ok)ok.textContent=isBn()?"বুঝেছি":"Got it";
  const steps=state.isIOS
   ?(isBn()
-   ?[["১","Safari ব্রাউজারের নিচে <strong>Share</strong> বাটনে চাপ দিন।"],["২","নিচে স্ক্রল করে <strong>Add to Home Screen</strong> নির্বাচন করুন।"],["৩","ডান কোনায় <strong>Add</strong> চাপলে অ্যাপ আইকন চলে আসবে।"]]
-   :[["1","Tap the <strong>Share</strong> button in Safari."],["2","Scroll down and tap <strong>Add to Home Screen</strong>."],["3","Tap <strong>Add</strong> to place the app on your home screen."]])
+   ?[["১","আপনার iPhone বা iPad ব্রাউজারের <strong>Share</strong> বাটনে চাপ দিন।"],["২","নিচে স্ক্রল করে <strong>Add to Home Screen</strong> নির্বাচন করুন।"],["৩","ডান কোনায় <strong>Add</strong> চাপলে অ্যাপ আইকন চলে আসবে।"]]
+   :[["1","Tap the <strong>Share</strong> button in Safari or your iPhone / iPad browser."],["2","Scroll down and tap <strong>Add to Home Screen</strong>."],["3","Tap <strong>Add</strong> to place the app on your home screen."]])
   :(isBn()
-   ?[["১","Chrome ব্রাউজারে ওপরে ডান দিকের <strong>⋮ মেনু</strong> বাটনে চাপ দিন।"],["২","<strong>Install app</strong> অথবা <strong>Add to Home screen</strong> নির্বাচন করুন।"],["৩","<strong>Install</strong> চাপলেই ফোনে অ্যাপের মতো যুক্ত হয়ে যাবে।"]]
-   :[["1","Tap the <strong>⋮ menu</strong> at the top-right in Chrome."],["2","Select <strong>Install app</strong> or <strong>Add to Home screen</strong>."],["3","Tap <strong>Install</strong> to add it to your Android phone."]]);
- const note=isBn()?"একবার অনলাইনে খুললে অ্যাপ শেল, জেলা তালিকা ও পড়া সূরা অফলাইনেও কাজ করবে।":"Once opened online, the app shell, district list and opened Surahs work offline.";
+   ?[["১","আপনার ব্রাউজারের উপরের <strong>⋮ বা Menu</strong> বাটনে চাপ দিন।"],["২","<strong>Install app</strong> অথবা <strong>Add to Home screen</strong> নির্বাচন করুন।"],["৩","<strong>Install</strong> চাপলে অ্যাপটি আপনার ডিভাইসে যুক্ত হবে।"]]
+   :[["1","Open your browser menu (⋮ or Menu)."],["2","Select <strong>Install app</strong> or <strong>Add to Home screen</strong>."],["3","Confirm <strong>Install</strong> to add the app to your device."]]);
+ const note=isBn()?"একবার অনলাইনে খুললে অ্যাপ শেল, জেলা তালিকা ও আগে খোলা সূরা অফলাইনেও ব্যবহার করা যাবে।":"Once opened online, the app shell, district list and previously opened Surahs are available offline.";
  body.innerHTML='<p class="install-note">'+note+'</p>'+steps.map(s=>'<div class="install-step"><b>'+s[0]+'</b><div>'+s[1]+'</div></div>').join("");
+ state.installReturnFocus=document.activeElement;
  modal.hidden=false;
+ $("#install-modal-close")?.focus();
 }
-function closeInstallModal(){const modal=$("#install-modal");if(modal)modal.hidden=true;}
+function closeInstallModal(){
+ const modal=$("#install-modal");
+ if(!modal||modal.hidden)return;
+ modal.hidden=true;
+ const previousFocus=state.installReturnFocus;
+ state.installReturnFocus=null;
+ if(previousFocus&&previousFocus.isConnected&&typeof previousFocus.focus==="function")previousFocus.focus();
+}
 async function triggerInstall(){
  if(state.isInstalled){toast(isBn()?"অ্যাপটি ইতিমধ্যে ইনস্টল করা আছে":"App is already installed");return;}
  if(state.installPrompt){
@@ -232,7 +242,7 @@ function renderHome(){
  const days=countdown(),start=fromISO(state.start);
  const dateText=new Intl.DateTimeFormat(isBn()?"bn-BD":"en-GB",{day:"numeric",month:"long",year:"numeric"}).format(start);
  const installCard=(!state.isInstalled&&!state.installDismissed)
-  ?'<section class="install-banner" id="home-install-banner"><div class="install-banner-left"><img src="./pwa-192x192.png" alt="Ramadan 2027" width="42" height="42" class="install-banner-icon"><div><h3>'+(isBn()?"অ্যান্ড্রয়েড ফোনে অ্যাপ হিসেবে ব্যবহার করুন":"Install Ramadan 2027 on your phone")+'</h3><p>'+(isBn()?"হোম স্ক্রিনে রাখুন, দ্রুত চালু করুন ও অফলাইনে পড়ুন।":"Add to your home screen for fast launch and offline access.")+'</p></div></div><div class="install-banner-actions"><button class="primary-btn" id="home-install-btn">↓ '+(isBn()?"ইনস্টল করুন":"Install app")+'</button><button class="install-dismiss" id="install-banner-dismiss" aria-label="Dismiss">✕</button></div></section>'
+  ?'<section class="install-banner" id="home-install-banner"><div class="install-banner-left"><img src="./pwa-192x192.png" alt="Ramadan 2027" width="42" height="42" class="install-banner-icon"><div><h3>'+(isBn()?"ফোন বা কম্পিউটারে অ্যাপ হিসেবে ব্যবহার করুন":"Install Ramadan 2027 on your phone")+'</h3><p>'+(isBn()?"হোম স্ক্রিনে রাখুন, দ্রুত চালু করুন ও অফলাইনে পড়ুন।":"Add to your home screen for fast launch and offline access.")+'</p></div></div><div class="install-banner-actions"><button class="primary-btn" id="home-install-btn">↓ '+(isBn()?"ইনস্টল করুন":"Install app")+'</button><button class="install-dismiss" id="install-banner-dismiss" aria-label="Dismiss">✕</button></div></section>'
   :"";
  return titleBlock("RAMADAN 1448 • 2027",t("greeting"),t("homeDesc"),'<span class="pill"><span class="dot"></span>'+safeText(cityName())+'</span>')+
  '<section class="hero"><div class="hero-copy"><div class="hero-tag">✦ RAMADAN KAREEM • 1448 AH</div><h1>'+t("greeting")+'<br><span style="color:var(--gold2)">A month of mercy & renewal</span></h1><p>'+t("homeDesc")+'</p><p class="hero-note">'+t("provisional")+'</p></div><div class="countdown-panel"><div><small>'+t("daysLeft")+'</small><strong class="countdown-number">'+days+'</strong><span class="countdown-caption">'+(isBn()?"রমজান শুরু হতে":"until Ramadan begins")+'</span></div><div class="hero-date">'+t("ramadanDate")+'<br><strong>'+dateText+'</strong></div></div></section>'+
@@ -520,7 +530,17 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();state.insta
 window.addEventListener("appinstalled",()=>{state.isInstalled=true;state.installPrompt=null;closeInstallModal();updateInstallUI();if(state.page==="settings")render();toast(isBn()?"অ্যাপ ইনস্টল সম্পন্ন হয়েছে":"App installed successfully");});
 window.addEventListener("online",()=>{updateOnlineStatus();toast(isBn()?"ইন্টারনেট সংযোগ ফিরে এসেছে":"You're back online");});
 window.addEventListener("offline",()=>{updateOnlineStatus();toast(isBn()?"আপনি এখন অফলাইনে আছেন":"You are offline");});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeInstallModal();});
+document.addEventListener("keydown",e=>{
+ const modal=$("#install-modal");
+ if(!modal||modal.hidden)return;
+ if(e.key==="Escape"){closeInstallModal();return;}
+ if(e.key!=="Tab")return;
+ const focusable=$("button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled])",modal).filter(el=>!el.hidden);
+ if(!focusable.length){e.preventDefault();return;}
+ const first=focusable[0],last=focusable[focusable.length-1];
+ if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
 if("serviceWorker" in navigator){
  let refreshing=false;
  let hadController=Boolean(navigator.serviceWorker.controller);
@@ -531,7 +551,7 @@ if("serviceWorker" in navigator){
   location.reload();
  });
  window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./service-worker.js?v=14",{updateViaCache:"none"})
+  navigator.serviceWorker.register("./service-worker.js?v=15",{updateViaCache:"none"})
    .catch(error=>console.warn("Service worker registration failed:",error));
  });
 }

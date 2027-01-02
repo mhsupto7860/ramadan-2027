@@ -1,6 +1,6 @@
 {
   "name": "ramadan-2027",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "A bilingual Ramadan companion for Bangladesh",
   "license": "MIT",
@@ -10,13 +10,9 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "npm run ci",
     "check": "node --check server.js && node --check app.js && node --check time-utils.js && node --check service-worker.js && node --check scripts/validate.mjs",
     "validate": "node scripts/validate.mjs",
     "test": "node --test tests/*.test.cjs",
     "ci": "npm run check && npm run validate && npm test"
-  },
-  "dependencies": {
-    "express": "^5.3.0"
   }
 }

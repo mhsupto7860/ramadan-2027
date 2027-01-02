@@ -6,20 +6,20 @@ Notable project changes are documented here. This project follows a simple Keep 
 
 No changes recorded yet.
 
-## [1.0.0] - 2027-01-01
+## [1.0.1] - 2027-01-02
 
 ### Added
-- Automated repository validation for the Bangladesh 8-division / 64-district index.
-- Node.js tests for 12-hour time formatting and Asia/Dhaka timestamp conversion.
-- Offline caching for the Quran Surah index, enabling navigation to previously saved Surahs without a network connection.
-- Repository contribution, security, licensing and development guidance.
+- HTTP server smoke tests covering the home page, app assets, query navigation, health endpoint, HTTP methods, and path allowlisting.
+- Automated validation for PWA icon files, install-dialog keyboard accessibility, local server behavior, and CI configuration.
 
 ### Changed
-- Standardized English division and district labels, including Chattogram, Barishal, Cumilla and Cox's Bazar.
-- Kept prayer-time calculations on raw 24-hour API values while presenting 12-hour user-facing times.
-- Improved the README, accessibility metadata and keyboard interaction guidance.
+- Replaced the optional Express preview server with a small Node.js built-in HTTP server, removing all npm runtime dependencies.
+- Improved install guidance for iPhone, iPad, Android, and other mobile browsers, including focus restoration and keyboard focus containment in the install dialog.
+- Simplified the publishing workflow to use the repository's existing GitHub Pages branch deployment, avoiding a duplicate deployment job.
+- Updated project setup, contribution, privacy, offline behavior, and repository documentation.
+- Updated the CI checkout action to the current major release.
 
 ### Fixed
-- Reminder calculations no longer parse user-facing AM/PM or Bangla-period labels as raw API times.
-- Out-of-order Quran requests no longer replace the most recently selected Surah.
-- Invalid local worship-tracker JSON no longer breaks the tracker screen.
+- Corrected the mismatch between the documented dependency-free setup and the Express-based local server.
+- Removed the stale Bun lockfile after eliminating package dependencies.
+- Prevented the install banner from describing the app as Android-only.
