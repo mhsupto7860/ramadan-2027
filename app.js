@@ -596,7 +596,7 @@ if("serviceWorker" in navigator){
   location.reload();
  });
  window.addEventListener("load",()=>{
-  navigator.serviceWorker.register("./service-worker.js?v=15",{updateViaCache:"none"})
+  navigator.serviceWorker.register("./service-worker.js?v=16",{updateViaCache:"none"})
    .catch(error=>console.warn("Service worker registration failed:",error));
  });
 }
