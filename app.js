@@ -362,7 +362,7 @@ function render(){
  const app=$("#app");
  const pages={home:renderHome,calendar:renderCalendar,prayer:renderPrayer,quran:renderQuran,duas:renderDuas,tools:renderTools,settings:renderSettings};
  app.innerHTML=(pages[state.page]||renderHome)();
- $(".nav-link,.mobile-nav").forEach(b=>{
+ $$(".nav-link,.mobile-nav").forEach(b=>{
   const active=b.dataset.page===state.page;
   b.classList.toggle("active",active);
   if(active)b.setAttribute("aria-current","page");
