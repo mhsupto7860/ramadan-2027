@@ -55,7 +55,9 @@ jobs:
             exit 1
           fi
           "$SDKMANAGER" --version
+          set +o pipefail
           yes | "$SDKMANAGER" --licenses >/dev/null
+          set -o pipefail
           "$SDKMANAGER" "platforms;android-37" "build-tools;37.0.0"
 
       - name: Install Capacitor and image tooling
