@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0a241f">
   <meta name="application-name" content="Ramadan 2027">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ramadan 2027">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Ramadan 2027 — Your Ramadan Companion">
   <meta property="og:description" content="Prayer times, Sehri and Iftar, Quran, duas and worship tools in Bangla and English.">
@@ -20,7 +22,8 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./styles.css?v=13">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css?v=14">
 </head>
 <body>
   <a class="skip-link" href="#app">Skip to main content</a>
@@ -57,6 +60,7 @@
             <label class="location-select"><span class="location-prefix" id="top-district-label">জেলা</span><select id="top-city" aria-label="জেলা নির্বাচন করুন" title="জেলা নির্বাচন করুন"></select></label>
           </div>
           <div class="utility-actions">
+            <button class="icon-button install-header-btn" id="header-install-btn" title="Install app" hidden>↓ <span data-i18n="installAppShort">অ্যাপ</span></button>
             <button class="icon-button" id="language-toggle" title="Change language">বাং / EN</button>
             <button class="icon-button" id="theme-toggle" title="Toggle theme">☼</button>
           </div>
@@ -76,8 +80,26 @@
       </footer>
     </section>
   </div>
+  <div id="offline-banner" class="offline-banner" role="status" aria-live="polite" hidden>
+    <span class="offline-dot"></span>
+    <span id="offline-text">অফলাইন মোড — সংরক্ষিত ডেটা দেখানো হচ্ছে</span>
+  </div>
+  <div id="install-modal" class="install-modal" role="dialog" aria-modal="true" aria-labelledby="install-modal-title" hidden>
+    <div class="install-sheet">
+      <div class="install-sheet-head">
+        <img src="./pwa-192x192.png" alt="Ramadan 2027 icon" width="44" height="44" class="install-sheet-icon">
+        <div>
+          <h3 id="install-modal-title">ফোনে অ্যাপ ইনস্টল করুন</h3>
+          <small id="install-modal-sub">Ramadan 2027 • অফলাইন সাপোর্টসহ</small>
+        </div>
+        <button class="install-close" id="install-modal-close" aria-label="Close">✕</button>
+      </div>
+      <div id="install-modal-body" class="install-steps"></div>
+      <button class="primary-btn" id="install-modal-ok" style="width:100%">বুঝেছি</button>
+    </div>
+  </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="./time-utils.js?v=13" defer></script>
-  <script src="./app.js?v=13" defer></script>
+  <script src="./time-utils.js?v=14" defer></script>
+  <script src="./app.js?v=14" defer></script>
 </body>
 </html>

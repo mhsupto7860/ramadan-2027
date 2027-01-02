@@ -125,3 +125,39 @@ button,input,select{font:inherit}button{cursor:pointer}.ambient{position:fixed;p
  html{scroll-behavior:auto}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* Android / mobile PWA install UI & offline indicator */
+.install-header-btn{display:inline-flex;align-items:center;gap:5px;border-color:rgba(232,199,123,.38);background:rgba(232,199,123,.12);color:var(--gold2);font-weight:700}
+.install-header-btn[hidden]{display:none}
+.install-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0 0;padding:15px 18px;border:1px solid rgba(232,199,123,.28);border-radius:18px;background:linear-gradient(110deg,rgba(232,199,123,.12),var(--panel))}
+.install-banner-left{display:flex;align-items:center;gap:12px;min-width:0}
+.install-banner-icon{width:42px;height:42px;border-radius:12px;flex-shrink:0}
+.install-banner h3{margin:0 0 3px;font-size:13px;color:var(--text)}
+.install-banner p{margin:0;font-size:11px;color:var(--muted);line-height:1.45}
+.install-banner-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.install-dismiss{height:34px;width:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px}
+.install-dismiss:hover{color:var(--text);border-color:var(--gold)}
+.offline-banner{position:fixed;bottom:22px;left:22px;z-index:45;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:12px;border:1px solid rgba(232,199,123,.35);background:rgba(16,43,37,.96);color:var(--gold2);font-size:11px;font-weight:600;box-shadow:var(--shadow);backdrop-filter:blur(12px)}
+.offline-banner[hidden]{display:none}
+.offline-dot{width:7px;height:7px;border-radius:50%;background:#e5b85a;box-shadow:0 0 0 4px rgba(229,184,90,.18)}
+.install-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,12,10,.72);backdrop-filter:blur(8px)}
+.install-modal[hidden]{display:none}
+.install-sheet{width:min(420px,100%);padding:22px;border-radius:22px;border:1px solid rgba(232,199,123,.28);background:var(--panel);box-shadow:var(--shadow)}
+.install-sheet-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.install-sheet-icon{width:44px;height:44px;border-radius:12px;flex-shrink:0}
+.install-sheet-head h3{margin:0;font-size:15px}
+.install-sheet-head small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.install-close{margin-left:auto;height:34px;width:34px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:14px}
+.install-steps{display:grid;gap:10px;margin:0 0 18px}
+.install-step{display:flex;align-items:flex-start;gap:11px;padding:12px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);font-size:12px;line-height:1.6}
+.install-step b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(232,199,123,.18);color:var(--gold2);font-size:11px;flex-shrink:0}
+.install-note{margin:0 0 14px;padding:10px 12px;border-radius:11px;background:rgba(232,199,123,.08);border:1px solid rgba(232,199,123,.18);color:var(--muted);font-size:11px;line-height:1.6}
+@media(max-width:760px){
+ .install-banner{flex-direction:column;align-items:stretch;padding:14px}
+ .install-banner-actions{justify-content:flex-end}
+ .install-banner-actions .primary-btn{flex:1}
+ .offline-banner{left:14px;right:14px;bottom:80px;justify-content:center}
+ .install-modal{align-items:flex-end;padding:0}
+ .install-sheet{border-radius:22px 22px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+}
+

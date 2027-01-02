@@ -1,5 +1,5 @@
-const CACHE_NAME = "ramadan-2027-app-v13";
-const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./time-utils.js", "./manifest.json", "./icon.svg", "./districts.json"];
+const CACHE_NAME = "ramadan-2027-app-v14";
+const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./time-utils.js", "./manifest.json", "./icon.svg", "./pwa-192x192.png", "./pwa-512x512.png", "./pwa-maskable-512x512.png", "./apple-touch-icon.png", "./districts.json"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
