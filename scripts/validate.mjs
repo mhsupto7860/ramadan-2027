@@ -80,6 +80,7 @@ assert.ok(app.includes("surah-index.json"), "The Quran Surah index must be avail
 assert.ok(app.includes("safeText(displayTime(state.times[k]))"), "API-derived prayer times must be escaped before HTML rendering.");
 assert.ok(app.includes("state.installReturnFocus=document.activeElement"), "The install dialog must remember its previous focus target.");
 assert.ok(app.includes('e.key!=="Tab"'), "The install dialog must constrain keyboard focus.");
+assert.ok(app.includes('const focusable=$("button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled])",modal).filter(el=>!el.hidden);'), "The install dialog focus trap must collect all focusable controls.");
 assert.ok(app.includes("navigator.maxTouchPoints > 1"), "Touch-enabled iPadOS devices must be recognized for install guidance.");
 assert.ok(!app.includes("অ্যান্ড্রয়েড ফোনে অ্যাপ হিসেবে ব্যবহার করুন"), "Install messaging must not incorrectly exclude iOS devices.");
 
