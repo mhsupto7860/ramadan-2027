@@ -24,8 +24,8 @@ for (const file of files) {
   await access(source);
   await copyFile(source, resolve(webDir, file));
 }
-const sourceIcon = resolve(root, "assets", "ramadan-2027-icon.webp");
+const sourceIcon = resolve(root, "assets", "ramadan-2027-icon.svg");
 await access(sourceIcon);
 await mkdir(resolve(webDir, "assets"), { recursive: true });
-await copyFile(sourceIcon, resolve(webDir, "assets", "ramadan-2027-icon.webp"));
+await copyFile(sourceIcon, resolve(webDir, "assets", "ramadan-2027-icon.svg"));
 console.log(`Staged ${files.length + 1} web app assets into www/ for Android.`);

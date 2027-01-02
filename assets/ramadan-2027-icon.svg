@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#0c513d"/>
+    <stop offset=".55" stop-color="#062c23"/>
+    <stop offset="1" stop-color="#031c18"/>
+  </linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2=".9" y2="1">
+    <stop offset="0" stop-color="#fff1bb"/>
+    <stop offset=".34" stop-color="#f3d27d"/>
+    <stop offset=".72" stop-color="#c99639"/>
+    <stop offset="1" stop-color="#fff0ad"/>
+  </linearGradient>
+  <linearGradient id="dune" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1b7650"/>
+    <stop offset="1" stop-color="#063325"/>
+  </linearGradient>
+  <pattern id="pattern" width="68" height="68" patternUnits="userSpaceOnUse">
+    <path d="M34 3 65 34 34 65 3 34Z M34 18 50 34 34 50 18 34Z" fill="none" stroke="#d4ad5a" stroke-width="1.5" opacity=".12"/>
+  </pattern>
+  <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+    <feGaussianBlur stdDeviation="5" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <clipPath id="clip"><rect width="512" height="512" rx="104"/></clipPath>
+</defs>
+<g clip-path="url(#clip)">
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#pattern)"/>
+  <path d="M64 330V224Q64 92 256 55Q448 92 448 224V330" fill="none" stroke="#c99a43" stroke-width="7" opacity=".38"/>
+  <path d="M82 320V231Q82 119 256 83Q430 119 430 231V320" fill="none" stroke="#f2d78f" stroke-width="2.5" opacity=".48"/>
+  <circle cx="198" cy="190" r="102" fill="url(#gold)"/>
+  <circle cx="245" cy="151" r="96" fill="#082d23"/>
+  <path d="M322 104 334 132 362 144 334 156 322 184 310 156 282 144 310 132Z" fill="url(#gold)" filter="url(#glow)"/>
+  <circle cx="382" cy="202" r="4" fill="#f4d991"/>
+  <circle cx="354" cy="229" r="2.8" fill="#f4d991" opacity=".8"/>
+
+  <!-- paired minarets -->
+  <g fill="url(#gold)">
+    <path d="M91 402V300Q91 287 104 278Q117 287 117 300V402Z"/>
+    <path d="M395 402V300Q395 287 408 278Q421 287 421 300V402Z"/>
+    <path d="M98 284 104 264 110 284Z M402 284 408 264 414 284Z"/>
+    <rect x="87" y="319" width="34" height="7" rx="3"/>
+    <rect x="87" y="365" width="34" height="7" rx="3"/>
+    <rect x="391" y="319" width="34" height="7" rx="3"/>
+    <rect x="391" y="365" width="34" height="7" rx="3"/>
+    <circle cx="104" cy="259" r="5"/><circle cx="408" cy="259" r="5"/>
+  </g>
+  <g fill="#073126">
+    <path d="M100 400V352Q100 337 104 337Q108 337 108 352V400Z"/>
+    <path d="M404 400V352Q404 337 408 337Q412 337 412 352V400Z"/>
+  </g>
+
+  <!-- mosque body and dome -->
+  <path d="M139 412V348Q139 337 151 337H185V320H202C207 285 228 263 256 251C284 263 305 285 310 320H327V337H361Q373 337 373 348V412Z" fill="#0b3a2b" stroke="url(#gold)" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M201 321C204 285 226 266 256 253C286 266 308 285 311 321Z" fill="url(#gold)"/>
+  <path d="M246 252V231H266V252" fill="none" stroke="url(#gold)" stroke-width="5"/>
+  <path d="M250 231V207L256 194 262 207V231Z" fill="url(#gold)"/>
+  <path d="M246 194Q256 183 266 194Q256 203 246 194Z" fill="url(#gold)"/>
+  <path d="M218 412V369Q218 339 256 339Q294 339 294 369V412Z" fill="#04231c" stroke="url(#gold)" stroke-width="4"/>
+  <path d="M234 412V372Q234 350 256 350Q278 350 278 372V412Z" fill="url(#gold)" opacity=".2"/>
+  <path d="M158 412V367Q158 346 176 346Q194 346 194 367V412Z M318 412V367Q318 346 336 346Q354 346 354 367V412Z" fill="#04231c" stroke="url(#gold)" stroke-width="3"/>
+  <path d="M169 412V371Q169 358 176 358Q183 358 183 371V412Z M329 412V371Q329 358 336 358Q343 358 343 371V412Z" fill="#d9b765" opacity=".84"/>
+
+  <!-- layered landscape -->
+  <path d="M0 426Q76 390 154 422Q236 458 318 423Q418 381 512 420V512H0Z" fill="url(#dune)"/>
+  <path d="M0 455Q105 410 205 453Q315 500 512 435V512H0Z" fill="#0a4933" opacity=".94"/>
+  <path d="M0 478Q112 445 232 476Q365 509 512 465" fill="none" stroke="#2d8c5e" stroke-width="4" opacity=".72"/>
+  <path d="M0 0H512V512H0Z" fill="none" stroke="url(#gold)" stroke-width="12" opacity=".9"/>
+  <rect x="15" y="15" width="482" height="482" rx="91" fill="none" stroke="#ffedb0" stroke-width="2" opacity=".42"/>
+</g>
+</svg>

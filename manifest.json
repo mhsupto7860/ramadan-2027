@@ -17,9 +17,9 @@
   ],
   "icons": [
     {
-      "src": "./assets/ramadan-2027-icon.webp",
-      "sizes": "512x512",
-      "type": "image/webp",
+      "src": "./assets/ramadan-2027-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     },
     {

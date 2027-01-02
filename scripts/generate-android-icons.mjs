@@ -4,7 +4,7 @@ import sharp from "sharp";
 
 const root = process.cwd();
 const androidRes = join(root, "android", "app", "src", "main", "res");
-const sourceIcon = join(root, "assets", "ramadan-2027-icon.webp");
+const sourceIcon = join(root, "assets", "ramadan-2027-icon.svg");
 const icon = await sharp(sourceIcon).rotate().resize(512, 512, { fit: "cover" }).png().toBuffer();
 
 const densities = [

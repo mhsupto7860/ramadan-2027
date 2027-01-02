@@ -45,7 +45,7 @@ Then open <http://localhost:8000>. Opening `index.html` directly through a `file
 
 ## Android APK
 
-The app can also be packaged as an installable Android application using Capacitor 9. The Android app bundles the web app locally (so the interface and app shell do not depend on GitHub Pages) and uses a custom emerald-and-gold Ramadan launcher icon from `assets/ramadan-2027-icon.webp`.
+The app can also be packaged as an installable Android application using Capacitor 9. The Android app bundles the web app locally (so the interface and app shell do not depend on GitHub Pages) and uses a custom emerald-and-gold Ramadan launcher icon from `assets/ramadan-2027-icon.svg`.
 
 A debug APK is built automatically when relevant app files are pushed to `main`, or on demand from **Actions → Build Android APK → Run workflow**. Download the `ramadan-2027-apk` artifact from the completed run. The artifact is an installable debug build for Android 8.0 (API 26) and later; it is not a Play Store-signed release.
 

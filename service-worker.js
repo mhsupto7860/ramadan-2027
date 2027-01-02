@@ -1,5 +1,5 @@
 const CACHE_NAME = "ramadan-2027-app-v16";
-const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./time-utils.js", "./manifest.json", "./icon.svg", "./assets/ramadan-2027-icon.webp", "./pwa-192x192.png", "./pwa-512x512.png", "./pwa-maskable-512x512.png", "./apple-touch-icon.png", "./districts.json"];
+const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./time-utils.js", "./manifest.json", "./icon.svg", "./assets/ramadan-2027-icon.svg", "./pwa-192x192.png", "./pwa-512x512.png", "./pwa-maskable-512x512.png", "./apple-touch-icon.png", "./districts.json"];
 const offlineResponse = () => new Response("Offline: this item has not been saved on this device yet.", {
   status: 503,
   headers: {
