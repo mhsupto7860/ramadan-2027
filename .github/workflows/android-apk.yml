@@ -58,7 +58,7 @@ jobs:
           set +o pipefail
           yes | "$SDKMANAGER" --licenses >/dev/null
           set -o pipefail
-          "$SDKMANAGER" "platforms;android-37" "build-tools;37.0.0"
+          "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0" "platform-tools"
 
       - name: Install Capacitor and image tooling
         run: npm install --no-save --package-lock=false @capacitor/cli@^9 @capacitor/core@^9 @capacitor/android@^9 sharp@latest
