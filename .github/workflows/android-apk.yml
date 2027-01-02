@@ -1,0 +1,84 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app.js"
+      - "styles.css"
+      - "time-utils.js"
+      - "index.html"
+      - "manifest.json"
+      - "districts.json"
+      - "service-worker.js"
+      - "assets/**"
+      - "capacitor.config.json"
+      - "scripts/**"
+      - "package.json"
+      - ".github/workflows/android-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build installable Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 17 SDK
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager "platforms;android-37" "build-tools;37.0.0"
+
+      - name: Install Capacitor and image tooling
+        run: npm install --no-save --package-lock=false @capacitor/cli@^9 @capacitor/core@^9 @capacitor/android@^9 sharp@latest
+
+      - name: Stage the app and create native project
+        run: |
+          node scripts/stage-android-web.mjs
+          npx cap add android
+
+      - name: Apply branded launcher icons and app version
+        run: node scripts/generate-android-icons.mjs
+
+      - name: Build debug APK
+        run: |
+          cd android
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Prepare APK
+        run: |
+          mkdir -p dist
+          APP_VERSION="$(node -p "require('./package.json').version")"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/Ramadan-2027-v${APP_VERSION}-debug.apk"
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: ramadan-2027-apk
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 30

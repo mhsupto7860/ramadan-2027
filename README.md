@@ -43,6 +43,24 @@ python -m http.server 8000
 
 Then open <http://localhost:8000>. Opening `index.html` directly through a `file://` URL is not supported because JSON loading and service workers require an HTTP(S) origin.
 
+## Android APK
+
+The app can also be packaged as an installable Android application using Capacitor 9. The Android app bundles the web app locally (so the interface and app shell do not depend on GitHub Pages) and uses a custom emerald-and-gold Ramadan launcher icon from `assets/ramadan-2027-icon.webp`.
+
+A debug APK is built automatically when relevant app files are pushed to `main`, or on demand from **Actions → Build Android APK → Run workflow**. Download the `ramadan-2027-apk` artifact from the completed run. The artifact is an installable debug build for Android 8.0 (API 26) and later; it is not a Play Store-signed release.
+
+To build locally with Node.js 24, Java 21, and Android SDK 37:
+
+```bash
+npm install --no-save --package-lock=false @capacitor/cli@^9 @capacitor/core@^9 @capacitor/android@^9 sharp@latest
+node scripts/stage-android-web.mjs
+npx cap add android
+node scripts/generate-android-icons.mjs
+cd android && ./gradlew assembleDebug
+```
+
+The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
+
 ## Prayer-time calculation preferences
 
 Open Settings to choose an AlAdhan calculation method and the Asr convention (Shafi or Hanafi). The existing defaults remain University of Islamic Sciences, Karachi (method 1) and Hanafi (school 1), preserving the previous app behavior until a user changes them.
