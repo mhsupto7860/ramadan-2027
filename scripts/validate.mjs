@@ -68,6 +68,13 @@ assert.equal(utilityVersion[1], cssVersion[1], "All client asset versions must m
 assert.equal(utilityVersion[1], workerVersion[1], "Service worker cache version must match client assets.");
 assert.equal(utilityVersion[1], registrationVersion[1], "Service worker registration version must match client assets.");
 assert.ok(html.indexOf("time-utils.js?v=") < html.indexOf("app.js?v="), "Time utilities must load before the main application.");
+assert.ok(app.includes("const PRAYER_METHODS = Object.freeze(["), "Users must be able to choose a prayer calculation method.");
+assert.ok(app.includes('localStorage.getItem("ramadan-prayer-method")'), "Prayer calculation method must be persisted.");
+assert.ok(app.includes('localStorage.getItem("ramadan-asr-school")'), "Asr school must be persisted.");
+assert.ok(app.includes('method="+requestedMethod+"&school="+requestedSchool'), "Prayer API requests must use the selected calculation settings.");
+assert.ok(app.includes("prayerConfigKey(requestedMethod,requestedSchool)"), "Prayer and calendar caches must be keyed by calculation settings.");
+assert.ok(app.includes("function readPrayerCache(key)"), "Corrupt prayer-time cache entries must be recoverable.");
+assert.ok(app.includes("function fetchWithTimeout(url, timeoutMs=15000)"), "Network requests must have a timeout.");
 assert.ok(app.includes("window.RamadanTime.formatPrayerTime"), "The app must use the tested 12-hour formatter.");
 assert.ok(app.includes("timeOnly(state.times[field])"), "Reminder calculations must use the original API time.");
 assert.ok(app.includes("window.RamadanTime.parseTime(target)"), "Reminder calculations must validate raw time values.");
@@ -80,7 +87,7 @@ assert.ok(app.includes("surah-index.json"), "The Quran Surah index must be avail
 assert.ok(app.includes("safeText(displayTime(state.times[k]))"), "API-derived prayer times must be escaped before HTML rendering.");
 assert.ok(app.includes("state.installReturnFocus=document.activeElement"), "The install dialog must remember its previous focus target.");
 assert.ok(app.includes('e.key!=="Tab"'), "The install dialog must constrain keyboard focus.");
-assert.ok(app.includes('const focusable=$("button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled])",modal).filter(el=>!el.hidden);'), "The install dialog focus trap must collect all focusable controls.");
+assert.ok(app.includes("const focusable=Array.from(modal.querySelectorAll("), "The install dialog focus trap must collect all focusable controls.");
 assert.ok(app.includes("navigator.maxTouchPoints > 1"), "Touch-enabled iPadOS devices must be recognized for install guidance.");
 assert.ok(!app.includes("অ্যান্ড্রয়েড ফোনে অ্যাপ হিসেবে ব্যবহার করুন"), "Install messaging must not incorrectly exclude iOS devices.");
 
@@ -97,8 +104,14 @@ for (const icon of manifest.icons) {
 assert.ok(exists("apple-touch-icon.png"), "The Apple touch icon must exist.");
 assert.ok(worker.includes("./apple-touch-icon.png"), "The Apple touch icon must be precached.");
 assert.ok(worker.includes("./time-utils.js"), "Service worker must cache the time utility module.");
+assert.ok(worker.includes('const CACHE_NAME = "ramadan-2027-app-v16"'), "The PWA cache version must be current.");
+assert.ok(worker.includes('event.request.mode === "navigate" ? caches.match("./index.html") : offlineResponse()'), "The service worker must not return app HTML for failed JSON or asset requests.");
 
 assert.equal(packageJson.license, "MIT", "Package metadata and repository license must agree.");
+assert.equal(packageJson.version, "1.1.0", "Package version must match the current feature release.");
+assert.ok(packageJson.scripts["test:browser"], "A browser smoke-test command must be documented.");
+assert.ok(exists("scripts/browser-smoke.cjs"), "Chromium browser smoke tests must be present.");
+assert.ok(ci.includes("playwright@1.66.1") && ci.includes("npm run test:browser"), "CI must install the pinned Playwright runner and execute browser tests.");
 assert.ok(packageJson.engines?.node && Number(packageJson.engines.node.match(/\d+/)?.[0]) >= 20, "Node.js 20 or later must be required.");
 assert.equal(Object.keys(packageJson.dependencies || {}).length, 0, "The development server and checks should not add npm runtime dependencies.");
 assert.ok(server.includes('require("node:http")') && server.includes('require("node:fs")'), "The development server must use Node built-ins.");

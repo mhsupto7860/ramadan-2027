@@ -11,6 +11,15 @@ const CITIES = {
   Rangpur:{bn:"রংপুর",en:"Rangpur",lat:25.7439,lon:89.2752},
   Mymensingh:{bn:"ময়মনসিংহ",en:"Mymensingh",lat:24.7471,lon:90.4203}
 };
+const PRAYER_METHODS = Object.freeze([
+ {value:1,bn:"ইউনিভার্সিটি অব ইসলামিক সায়েন্সেস, করাচি",en:"University of Islamic Sciences, Karachi"},
+ {value:2,bn:"ইসলামিক সোসাইটি অব নর্থ আমেরিকা",en:"Islamic Society of North America (ISNA)"},
+ {value:3,bn:"মুসলিম ওয়ার্ল্ড লীগ",en:"Muslim World League"},
+ {value:5,bn:"মিশরের জেনারেল অথরিটি অব সার্ভে",en:"Egyptian General Authority of Survey"},
+ {value:11,bn:"সিঙ্গাপুর MUIS",en:"MUIS Singapore"},
+ {value:13,bn:"তুরস্ক Diyanet",en:"Diyanet, Türkiye"},
+ {value:15,bn:"Moonsighting Committee Worldwide",en:"Moonsighting Committee Worldwide"}
+]);
 const DICT = {
   bn:{menu:"মেনু",home:"হোম",calendar:"রমজান ক্যালেন্ডার",prayer:"নামাজের সময়",quran:"আল-কুরআন",duas:"দোয়া ও যিকির",tools:"ইবাদত টুলস",settings:"সেটিংস",companion:"আপনার রমজানের সঙ্গী",calendarShort:"ক্যালেন্ডার",prayerShort:"নামাজ",quranShort:"কুরআন",greeting:"রমজান মোবারক",homeDesc:"ইবাদত, আত্মশুদ্ধি ও কৃতজ্ঞতায় ভরে উঠুক আপনার প্রতিটি দিন।",daysLeft:"দিন বাকি",ramadanDate:"সম্ভাব্য প্রথম রোজা",today:"আজ",fajr:"ফজর",sunrise:"সূর্যোদয়",dhuhr:"যোহর",asr:"আসর",maghrib:"মাগরিব",isha:"এশা",prayerToday:"আজকের নামাজের সময়",seeAll:"সব দেখুন",quickAccess:"দ্রুত প্রবেশ",quranDesc:"তিলাওয়াত ও অর্থসহ পড়ুন",duaDesc:"প্রতিদিনের প্রয়োজনীয় দোয়া",calendarDesc:"৩০ দিনের সেহরি ও ইফতার",toolsDesc:"তাসবিহ, যাকাত ও ট্র্যাকার",verseTitle:"আজকের স্মরণ",verseText:"অতএব তোমরা আমাকে স্মরণ করো, আমিও তোমাদের স্মরণ করব।",verseRef:"সূরা আল-বাকারা • ২:১৫২",provisional:"চাঁদ দেখার ওপর নির্ভরশীল • তারিখ পরিবর্তনযোগ্য",calculationNote:"নামাজের সময় AlAdhan API-এর জ্যোতির্বৈজ্ঞানিক হিসাব। স্থানীয় মসজিদ/ইসলামিক ফাউন্ডেশনের সময়সূচি অগ্রাধিকার দিন।",ramadanCalendar:"রমজান ১৪৪৮ ক্যালেন্ডার",calendarIntro:"নির্বাচিত শুরুর তারিখ থেকে ৩০ দিনের সম্ভাব্য সময়সূচি।",date:"তারিখ",ramadanDay:"রমজান",sehri:"সেহরির শেষ সময়",iftar:"ইফতার",scheduleLoading:"সময় সংগ্রহ করা হচ্ছে…",scheduleUnavailable:"সময় পাওয়া যায়নি",selectDate:"তারিখ নির্বাচন করুন",prayerIntro:"আপনার নির্বাচিত শহরের দৈনিক নামাজের সময়।",refresh:"রিফ্রেশ",quranIntro:"আরবি তিলাওয়াতের সঙ্গে বাংলা বা English অনুবাদ।",chooseSurah:"সূরা নির্বাচন করুন",loadingQuran:"সূরা লোড হচ্ছে…",quranUnavailable:"কুরআনের ডেটা লোড করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।",duaIntro:"কুরআন ও সুন্নাহ থেকে নির্বাচিত কিছু দোয়া।",toolsIntro:"দৈনন্দিন ইবাদত ও হিসাবের সহায়ক টুলস।",tasbih:"ডিজিটাল তাসবিহ",zakat:"যাকাত ক্যালকুলেটর",tracker:"ইবাদত ট্র্যাকার",qibla:"কিবলা",tapCount:"গণনা করতে চাপ দিন",reset:"রিসেট",assets:"যাকাতযোগ্য সম্পদ",cash:"নগদ টাকা ও ব্যাংক ব্যালেন্স",gold:"স্বর্ণের বর্তমান মূল্য",silver:"রূপার বর্তমান মূল্য",investment:"ব্যবসা/বিনিয়োগের যাকাতযোগ্য মূল্য",debts:"পরিশোধযোগ্য স্বল্পমেয়াদি ঋণ",nisab:"নিসাব সীমা (নিজে লিখুন)",calculate:"হিসাব করুন",zakatPayable:"প্রদেয় যাকাত (২.৫%)",zakatDisclaimer:"নিসাবের সঠিক সীমা, সম্পদের ধরন ও হাওল নির্ধারণে যোগ্য আলেমের পরামর্শ নিন।",todayTracker:"আজকের ইবাদত",fast:"আজ রোজা রেখেছি",prayersDone:"নামাজ আদায়",quranRead:"কুরআন পড়েছি",charity:"সদকা করেছি",progress:"আজকের অগ্রগতি",settingsIntro:"অ্যাপের ভাষা ও রমজানের সম্ভাব্য তারিখ ঠিক করুন। বিভাগ ও জেলা ওপরের বার থেকে নির্বাচন করুন।",language:"অ্যাপের ভাষা",city:"আপনার জেলা",startDate:"প্রথম রোজার সম্ভাব্য তারিখ",save:"সেটিংস সংরক্ষণ",reminders:"রিমাইন্ডার",enableNotifications:"নোটিফিকেশন চালু করুন",notificationNote:"রিমাইন্ডার পেতে অ্যাপ খোলা রাখতে হবে। ব্রাউজারের অনুমতি প্রয়োজন।",offline:"অফলাইন ব্যবহারের জন্য অ্যাপ ইনস্টল করুন",install:"ইনস্টল",installAppShort:"অ্যাপ",saved:"সেটিংস সংরক্ষণ হয়েছে",enabled:"অনুমতি পাওয়া গেছে",denied:"নোটিফিকেশন অনুমতি পাওয়া যায়নি",qiblaDirection:"কিবলার দিক",qiblaNote:"শহরের আনুমানিক অবস্থান থেকে কিবলার দিক।",notAvailable:"এখন পাওয়া যাচ্ছে না",load:"লোড করুন",source:"ডেটা সোর্স",startProvisional:"প্রকাশিত বাংলাদেশি সময়সূচি অনুযায়ী ৯ ফেব্রুয়ারি ২০২৭ সম্ভাব্য তারিখ; চূড়ান্ত ঘোষণা চাঁদ দেখার পর।"},
   en:{menu:"MENU",home:"Home",calendar:"Ramadan Calendar",prayer:"Prayer Times",quran:"Al-Quran",duas:"Dua & Dhikr",tools:"Worship Tools",settings:"Settings",companion:"YOUR RAMADAN COMPANION",calendarShort:"Calendar",prayerShort:"Prayer",quranShort:"Quran",greeting:"Ramadan Mubarak",homeDesc:"May every day be filled with worship, reflection and gratitude.",daysLeft:"days to go",ramadanDate:"Expected first fast",today:"Today",fajr:"Fajr",sunrise:"Sunrise",dhuhr:"Dhuhr",asr:"Asr",maghrib:"Maghrib",isha:"Isha",prayerToday:"Today's prayer times",seeAll:"View all",quickAccess:"Quick access",quranDesc:"Read with recitation and translation",duaDesc:"Essential daily supplications",calendarDesc:"30-day Sehri and Iftar schedule",toolsDesc:"Tasbih, Zakat and tracker",verseTitle:"Daily reminder",verseText:"So remember Me; I will remember you.",verseRef:"Al-Baqarah • 2:152",provisional:"Subject to moon sighting • date is editable",calculationNote:"Prayer times are calculated by the AlAdhan API. Follow your local mosque or Islamic Foundation timetable where it differs.",ramadanCalendar:"Ramadan 1448 Calendar",calendarIntro:"Indicative schedule for 30 days from the selected start date.",date:"Date",ramadanDay:"Day",sehri:"Sehri ends",iftar:"Iftar",scheduleLoading:"Loading prayer times…",scheduleUnavailable:"Times unavailable",selectDate:"Select date",prayerIntro:"Daily prayer times for your selected city.",refresh:"Refresh",quranIntro:"Arabic recitation with Bangla or English translation.",chooseSurah:"Choose a surah",loadingQuran:"Loading surah…",quranUnavailable:"Could not load Quran data. Check your internet connection.",duaIntro:"Selected supplications from the Quran and Sunnah.",toolsIntro:"Helpful tools for daily worship and calculations.",tasbih:"Digital Tasbih",zakat:"Zakat calculator",tracker:"Worship tracker",qibla:"Qibla",tapCount:"Tap to count",reset:"Reset",assets:"Zakatable assets",cash:"Cash and bank balance",gold:"Current value of gold",silver:"Current value of silver",investment:"Business/investment assets",debts:"Short-term payable debts",nisab:"Nisab threshold (enter value)",calculate:"Calculate",zakatPayable:"Zakat due (2.5%)",zakatDisclaimer:"For the correct nisab, asset categories and hawl, consult a qualified scholar.",todayTracker:"Today's worship",fast:"I fasted today",prayersDone:"I prayed",quranRead:"I read Quran",charity:"I gave charity",progress:"Today's progress",settingsIntro:"Set the app language and expected Ramadan start date. Choose your division and district from the top bar.",language:"App language",city:"Your district",startDate:"Expected first day of fasting",save:"Save settings",reminders:"Reminders",enableNotifications:"Enable notifications",notificationNote:"Keep the app open to receive browser notifications. Browser permission is required.",offline:"Install the app for offline use",install:"Install",installAppShort:"App",saved:"Settings saved",enabled:"Permission granted",denied:"Notification permission was not granted",qiblaDirection:"Qibla direction",qiblaNote:"Approximate Qibla direction from your selected city.",notAvailable:"Not available right now",load:"Load",source:"Data source",startProvisional:"Bangladesh schedules currently indicate 9 February 2027 as a likely date; the official date depends on moon sighting."}
@@ -38,12 +47,16 @@ const DISTRICT_ALIASES = Object.freeze({
 const storedCity = localStorage.getItem("ramadan-city") || "Dhaka";
 const storedDivision = localStorage.getItem("ramadan-division") || "";
 const savedTasbih = Number(localStorage.getItem("ramadan-tasbih") || 0);
+const storedPrayerMethod = Number(localStorage.getItem("ramadan-prayer-method") || 1);
+const storedAsrSchool = Number(localStorage.getItem("ramadan-asr-school") || 1);
 const state = {
   lang: localStorage.getItem("ramadan-lang") || "bn",
   city: DISTRICT_ALIASES[storedCity] || storedCity,
   division: DIVISION_ALIASES[storedDivision] || storedDivision,
   start: localStorage.getItem("ramadan-start") || RAMADAN_DEFAULT,
   theme: localStorage.getItem("ramadan-theme") || "dark",
+  calculationMethod: PRAYER_METHODS.some(method => method.value === storedPrayerMethod) ? storedPrayerMethod : 1,
+  asrSchool: storedAsrSchool === 0 || storedAsrSchool === 1 ? storedAsrSchool : 1,
   page: "home",
   tool: "tasbih",
   times: null,
@@ -79,6 +92,28 @@ const toast = msg => {const el=$("#toast");el.textContent=msg;el.classList.add("
 const safeText = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const timeOnly = value => String(value == null ? "—" : value).trim().split(/\s+/)[0];
 const displayTime = value => window.RamadanTime.formatPrayerTime(value, state.lang);
+const prayerConfigKey = (method=state.calculationMethod, school=state.asrSchool) => "m"+method+"-s"+school;
+function isValidPrayerTimings(timings){
+ return Boolean(timings && ["Fajr","Asr","Maghrib","Isha"].every(key=>window.RamadanTime.parseTime(timings[key])));
+}
+function readPrayerCache(key){
+ try{
+  const raw=sessionStorage.getItem(key);
+  if(!raw)return null;
+  const value=JSON.parse(raw);
+  if(isValidPrayerTimings(value))return value;
+  sessionStorage.removeItem(key);
+ }catch(error){
+  console.warn("Discarding invalid cached prayer times:",error);
+  try{sessionStorage.removeItem(key);}catch(storageError){console.warn(storageError);}
+ }
+ return null;
+}
+function fetchWithTimeout(url, timeoutMs=15000){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),timeoutMs);
+ return fetch(url,{signal:controller.signal}).finally(()=>clearTimeout(timeout));
+}
 const cityCoords = () => CITIES[state.city] || CITIES.Dhaka;
 const currentDateKey = () => {const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day;};
 const addISODate = (iso,days) => {const [y,m,d]=iso.split("-").map(Number);const dt=new Date(Date.UTC(y,m-1,d+days));return dt.getUTCFullYear()+"-"+String(dt.getUTCMonth()+1).padStart(2,"0")+"-"+String(dt.getUTCDate()).padStart(2,"0");};
@@ -111,7 +146,7 @@ function populateCities(){
 }
 async function loadDistrictIndex(){
  try{
-  const response=await fetch("./districts.json");if(!response.ok)throw new Error("District index unavailable");
+  const response=await fetchWithTimeout("./districts.json");if(!response.ok)throw new Error("District index unavailable");
   const data=await response.json();
   DISTRICT_INDEX=(data.districts||[]).filter(d=>Number.isFinite(Number(d.lat))&&Number.isFinite(Number(d.lon)));
   const divisions=new Map();
@@ -133,22 +168,22 @@ function prayerCards(){return AR_PRAYERS.filter(p=>p.key!=="sunrise").map(p=>{co
 
 async function loadTomorrowPrayerTimes(){
  if(state.nextDayLoading||(state.nextDayAttemptAt&&Date.now()-state.nextDayAttemptAt<60000))return;
- const requestId=++TOMORROW_REQUEST_ID,requestedCity=state.city;
- const tomorrow=addISODate(currentDateKey(),1),c=CITIES[requestedCity]||CITIES.Dhaka,key=requestedCity+"-"+tomorrow;
+ const requestId=++TOMORROW_REQUEST_ID,requestedCity=state.city,requestedMethod=state.calculationMethod,requestedSchool=state.asrSchool;
+ const tomorrow=addISODate(currentDateKey(),1),c=CITIES[requestedCity]||CITIES.Dhaka,key=requestedCity+"-"+tomorrow+"-"+prayerConfigKey(requestedMethod,requestedSchool);
  state.nextDayLoading=true;state.nextDayAttemptAt=Date.now();
  try{
-  const cached=JSON.parse(sessionStorage.getItem("times-"+key)||"null");
+  const cached=readPrayerCache("times-"+key);
   if(cached){
-   if(state.city===requestedCity&&requestId===TOMORROW_REQUEST_ID)state.nextDayTimes=cached;
+   if(state.city===requestedCity&&state.calculationMethod===requestedMethod&&state.asrSchool===requestedSchool&&requestId===TOMORROW_REQUEST_ID)state.nextDayTimes=cached;
    return;
   }
-  const url="https://api.aladhan.com/v1/timings/"+apiDateFromISO(tomorrow)+"?latitude="+c.lat+"&longitude="+c.lon+"&method=1&school=1";
-  const res=await fetch(url);if(!res.ok)throw new Error("Tomorrow timings unavailable");
-  const json=await res.json();if(json.code!==200)throw new Error("Tomorrow timing API error");
-  if(state.city!==requestedCity||requestId!==TOMORROW_REQUEST_ID)return;
+  const url="https://api.aladhan.com/v1/timings/"+apiDateFromISO(tomorrow)+"?latitude="+c.lat+"&longitude="+c.lon+"&method="+requestedMethod+"&school="+requestedSchool;
+  const res=await fetchWithTimeout(url);if(!res.ok)throw new Error("Tomorrow timings unavailable");
+  const json=await res.json();if(json.code!==200||!isValidPrayerTimings(json.data&&json.data.timings))throw new Error("Tomorrow timing API error");
+  if(state.city!==requestedCity||state.calculationMethod!==requestedMethod||state.asrSchool!==requestedSchool||requestId!==TOMORROW_REQUEST_ID)return;
   state.nextDayTimes=json.data.timings;
   sessionStorage.setItem("times-"+key,JSON.stringify(state.nextDayTimes));
- }catch(error){console.warn(error);}
+ }catch(error){console.warn("Tomorrow prayer times unavailable:",error);}
  finally{
   if(requestId===TOMORROW_REQUEST_ID){
    state.nextDayLoading=false;
@@ -268,11 +303,11 @@ function renderPrayerRows(){
  el.innerHTML=keys.map(k=>{const meta=AR_PRAYERS.find(p=>p.key===({"Fajr":"fajr","Sunrise":"sunrise","Dhuhr":"dhuhr","Asr":"asr","Maghrib":"maghrib","Isha":"isha"}[k]));return '<div class="prayer-row"><div class="prayer-row-left"><span class="symbol">'+meta.symbol+'</span><div><strong>'+t(meta.key)+'</strong><small>'+k+'</small></div></div><time>'+safeText(displayTime(state.times[k]))+'</time></div>'}).join("");
 }
 async function loadPrayerTimes(){
- const requestId=++PRAYER_REQUEST_ID,requestedCity=state.city;
- const coords=CITIES[requestedCity]||CITIES.Dhaka,date=apiDateFromISO(currentDateKey()),key=requestedCity+"-"+currentDateKey();
+ const requestId=++PRAYER_REQUEST_ID,requestedCity=state.city,requestedMethod=state.calculationMethod,requestedSchool=state.asrSchool;
+ const coords=CITIES[requestedCity]||CITIES.Dhaka,date=apiDateFromISO(currentDateKey()),key=requestedCity+"-"+currentDateKey()+"-"+prayerConfigKey(requestedMethod,requestedSchool);
  try{
-  const cached=JSON.parse(sessionStorage.getItem("times-"+key)||"null");
-  if(requestId!==PRAYER_REQUEST_ID||state.city!==requestedCity)return;
+  const cached=readPrayerCache("times-"+key);
+  if(requestId!==PRAYER_REQUEST_ID||state.city!==requestedCity||state.calculationMethod!==requestedMethod||state.asrSchool!==requestedSchool)return;
   if(cached){
    state.times=cached;state.prayerDate=currentDateKey();renderPrayerRows();
    if(state.page==="home"){
@@ -281,10 +316,10 @@ async function loadPrayerTimes(){
    }
    return;
   }
-  const url="https://api.aladhan.com/v1/timings/"+date+"?latitude="+coords.lat+"&longitude="+coords.lon+"&method=1&school=1";
-  const res=await fetch(url);if(!res.ok)throw new Error("API "+res.status);
-  const json=await res.json();if(json.code!==200)throw new Error("Prayer API error");
-  if(requestId!==PRAYER_REQUEST_ID||state.city!==requestedCity)return;
+  const url="https://api.aladhan.com/v1/timings/"+date+"?latitude="+coords.lat+"&longitude="+coords.lon+"&method="+requestedMethod+"&school="+requestedSchool;
+  const res=await fetchWithTimeout(url);if(!res.ok)throw new Error("API "+res.status);
+  const json=await res.json();if(json.code!==200||!isValidPrayerTimings(json.data&&json.data.timings))throw new Error("Prayer API error");
+  if(requestId!==PRAYER_REQUEST_ID||state.city!==requestedCity||state.calculationMethod!==requestedMethod||state.asrSchool!==requestedSchool)return;
   state.times=json.data.timings;state.prayerDate=currentDateKey();state.nextDayTimes=null;
   sessionStorage.setItem("times-"+key,JSON.stringify(state.times));renderPrayerRows();
   if(state.page==="home"){
@@ -292,28 +327,29 @@ async function loadPrayerTimes(){
    updateLiveCountdown();
   }
  }catch(err){
-  if(requestId!==PRAYER_REQUEST_ID||state.city!==requestedCity)return;
+  if(requestId!==PRAYER_REQUEST_ID||state.city!==requestedCity||state.calculationMethod!==requestedMethod||state.asrSchool!==requestedSchool)return;
   console.warn(err);const el=$("#prayer-loading");if(el)el.textContent=t("scheduleUnavailable");
  }
 }
 function renderCalendar(){return titleBlock("RAMADAN 1448 AH",t("ramadanCalendar"),t("calendarIntro"))+
  '<div class="official-timetable panel"><div><span class="page-kicker">ISLAMIC FOUNDATION • 2027</span><h3>৬৪ জেলার PDF সময়সূচি / 64-district PDF timetable</h3><p>জেলা অনুযায়ী প্রকাশিত সময়সূচি মিলিয়ে নিন / Verify your district’s published timetable</p></div><a class="primary-btn" href="https://www.kivabe.com/ramadan/islamic-foundation/all.php" target="_blank" rel="noopener noreferrer">PDF Directory ↗</a></div><div class="panel"><div class="toolbar" style="justify-content:space-between;margin-bottom:14px"><div><strong>'+safeText(dateLabel(fromISO(state.start)))+'</strong><div class="small muted">'+t("startProvisional")+'</div></div><button class="secondary-btn" id="reload-calendar">↻ '+t("refresh")+'</button></div><div id="calendar-status" class="empty-state">'+t("scheduleLoading")+'</div><div class="table-wrap"><table id="calendar-table"><thead><tr><th>'+t("ramadanDay")+'</th><th>'+t("date")+'</th><th>'+t("sehri")+'</th><th>'+t("iftar")+'</th><th>'+t("fajr")+' / '+t("maghrib")+'</th></tr></thead><tbody></tbody></table></div></div><div class="note" style="margin-top:14px">'+t("calculationNote")+'</div>'}
-async function getMonthData(y,m,requestedCity=state.city){
- const id=requestedCity+"-"+y+"-"+m;if(state.calendarData[id])return state.calendarData[id];
+async function getMonthData(y,m,requestedCity=state.city,requestedMethod=state.calculationMethod,requestedSchool=state.asrSchool){
+ const id=requestedCity+"-"+y+"-"+m+"-"+prayerConfigKey(requestedMethod,requestedSchool);if(state.calendarData[id])return state.calendarData[id];
  const c=CITIES[requestedCity]||CITIES.Dhaka;
- const url="https://api.aladhan.com/v1/calendar?latitude="+c.lat+"&longitude="+c.lon+"&method=1&school=1&month="+m+"&year="+y;
- const res=await fetch(url);if(!res.ok)throw new Error("Calendar API "+res.status);
+ const url="https://api.aladhan.com/v1/calendar?latitude="+c.lat+"&longitude="+c.lon+"&method="+requestedMethod+"&school="+requestedSchool+"&month="+m+"&year="+y;
+ const res=await fetchWithTimeout(url);if(!res.ok)throw new Error("Calendar API "+res.status);
  const json=await res.json();if(json.code!==200)throw new Error("Calendar API error");
  const data={};(json.data||[]).forEach(row=>{
   const parts=row.date.gregorian.date.split("-");
   const iso=parts[2]+"-"+parts[1]+"-"+parts[0];
   data[iso]=row.timings;
  });
- if(state.city===requestedCity)state.calendarData[id]=data;
+ if(state.city===requestedCity&&state.calculationMethod===requestedMethod&&state.asrSchool===requestedSchool)state.calendarData[id]=data;
  return data;
 }
 async function loadCalendar(){
- const requestId=++CALENDAR_REQUEST_ID,requestedCity=state.city;
+ const requestId=++CALENDAR_REQUEST_ID,requestedCity=state.city,requestedMethod=state.calculationMethod,requestedSchool=state.asrSchool;
+ const configKey=prayerConfigKey(requestedMethod,requestedSchool);
  const start=fromISO(state.start),dates=Array.from({length:30},(_,i)=>{
   const d=new Date(start);d.setDate(start.getDate()+i);return d;
  });
@@ -321,18 +357,18 @@ async function loadCalendar(){
  try{
   await Promise.all(months.map(id=>{
    const [y,m]=id.split("-").map(Number);
-   return getMonthData(y,m,requestedCity);
+   return getMonthData(y,m,requestedCity,requestedMethod,requestedSchool);
   }));
-  if(requestId!==CALENDAR_REQUEST_ID||state.city!==requestedCity)return;
+  if(requestId!==CALENDAR_REQUEST_ID||state.city!==requestedCity||state.calculationMethod!==requestedMethod||state.asrSchool!==requestedSchool)return;
   const tbody=$("#calendar-table tbody");if(!tbody)return;
   tbody.innerHTML=dates.map((d,i)=>{
-   const iso=localISO(d),monthKey=requestedCity+"-"+d.getFullYear()+"-"+(d.getMonth()+1);
+   const iso=localISO(d),monthKey=requestedCity+"-"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+configKey;
    const data=state.calendarData[monthKey]||{},timings=data[iso];
    return '<tr class="'+(iso===currentDateKey()?"today-row":"")+'"><td><strong>'+String(i+1).padStart(2,"0")+'</strong></td><td>'+safeText(new Intl.DateTimeFormat(isBn()?"bn-BD":"en-GB",{weekday:"short",day:"numeric",month:"short"}).format(d))+'</td><td>'+(timings?safeText(displayTime(timings.Fajr)):"—")+'</td><td>'+(timings?safeText(displayTime(timings.Maghrib)):"—")+'</td><td>'+(timings?safeText(displayTime(timings.Fajr))+" / "+safeText(displayTime(timings.Maghrib)):t("scheduleUnavailable"))+'</td></tr>';
   }).join("");
   $("#calendar-status").textContent=isBn()?"AlAdhan-এর হিসাবভিত্তিক সময় • স্থানীয় সময়সূচির সঙ্গে মিলিয়ে নিন":"Calculated by AlAdhan • verify with your local timetable";
  }catch(err){
-  if(requestId!==CALENDAR_REQUEST_ID||state.city!==requestedCity)return;
+  if(requestId!==CALENDAR_REQUEST_ID||state.city!==requestedCity||state.calculationMethod!==requestedMethod||state.asrSchool!==requestedSchool)return;
   console.warn(err);const status=$("#calendar-status");if(status)status.textContent=t("scheduleUnavailable");
  }
 }
@@ -345,7 +381,7 @@ async function loadSurahs(){
   if("caches" in window)cache=await caches.open("ramadan-quran-cache-v2");
  }catch(cacheError){console.warn("Quran cache unavailable",cacheError)}
  try{
-  const response=await fetch("https://api.alquran.cloud/v1/surah");
+  const response=await fetchWithTimeout("https://api.alquran.cloud/v1/surah");
   if(!response.ok)throw new Error("Surah index request failed");
   j=await response.json();
   if(!j||!Array.isArray(j.data))throw new Error("Invalid Surah index response");
@@ -382,7 +418,7 @@ async function loadSurah(n){
  const edition=isBn()?"bn.bengali":"en.sahih",apiUrl="https://api.alquran.cloud/v1/surah/"+state.surahNumber+"/editions/quran-uthmani,"+edition,cacheKey=new URL("./quran-cache/surah-"+state.surahNumber+"-"+edition+".json",location.href).href;
  let j=null,offline=false;
  try{
-  const r=await fetch(apiUrl);if(!r.ok)throw new Error("surah");j=await r.json();
+  const r=await fetchWithTimeout(apiUrl);if(!r.ok)throw new Error("surah");j=await r.json();
   if("caches" in window){const cache=await caches.open("ramadan-quran-cache-v2");await cache.put(cacheKey,new Response(JSON.stringify(j),{headers:{"Content-Type":"application/json"}}));}
  }catch(e){
   console.warn("Quran network unavailable; trying saved Surah",e);
@@ -423,8 +459,11 @@ function renderSettings(){
  const installControl=state.isInstalled
   ?'<span class="pill">✓ '+(isBn()?"অ্যাপ ইনস্টল করা আছে":"Installed as app")+'</span>'
   :'<button class="secondary-btn" id="install-app">↓ '+t("install")+'</button>';
+ const methodOptions=PRAYER_METHODS.map(method=>'<option value="'+method.value+'">'+safeText(isBn()?method.bn:method.en)+'</option>').join("");
+ const schoolOptions='<option value="0">'+(isBn()?"শাফেয়ি (Standard)":"Shafi (standard)")+'</option><option value="1">'+(isBn()?"হানাফি":"Hanafi")+'</option>';
+ const calculationSettings='<section class="setting-card"><h3>'+(isBn()?"নামাজের সময় গণনা":"Prayer time calculation")+'</h3><p>'+(isBn()?"গণনার পদ্ধতি ও আসরের মাজহাব নির্বাচন করুন। এগুলো AlAdhan হিসাব বদলাবে; স্থানীয় ইসলামিক ফাউন্ডেশন/মসজিদের সময়সূচিই অগ্রাধিকার দিন।":"Choose a calculation method and Asr school. These change AlAdhan estimates; follow your local mosque or Islamic Foundation timetable where it differs.")+'</p><div class="form-field"><label for="setting-method">'+(isBn()?"গণনার পদ্ধতি":"Calculation method")+'</label><select class="field" id="setting-method" style="width:100%">'+methodOptions+'</select></div><div class="form-field"><label for="setting-asr-school">'+(isBn()?"আসরের পদ্ধতি":"Asr school")+'</label><select class="field" id="setting-asr-school" style="width:100%">'+schoolOptions+'</select></div><p class="small muted">'+(isBn()?"করাচি (Method 1) এবং হানাফি বর্তমানে ডিফল্ট।":"Karachi (Method 1) and Hanafi are the defaults.")+'</p></section>';
  return titleBlock("PREFERENCES",t("settings"),t("settingsIntro"))+
- '<div class="settings-grid"><section class="setting-card"><h3>'+t("language")+'</h3><p>বাংলা / English</p><div class="form-field"><select class="field" id="setting-lang" style="width:100%"><option value="bn">বাংলা</option><option value="en">English</option></select></div></section><section class="setting-card"><h3>'+t("startDate")+'</h3><p>'+t("startProvisional")+'</p><div class="form-field"><input class="field" type="date" id="setting-start" value="'+safeText(state.start)+'" style="width:100%"></div></section><section class="setting-card"><h3>'+t("reminders")+'</h3><p>'+t("notificationNote")+'</p><button class="secondary-btn" id="enable-notifications">'+t("enableNotifications")+'</button><div class="form-field"><label>রিমাইন্ডার কত মিনিট আগে / Reminder lead time</label><select class="field" id="reminder-minutes" style="width:100%"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></div></section><section class="setting-card"><h3>'+t("offline")+'</h3><p>'+(isBn()?"হোম স্ক্রিনে যোগ করলে দ্রুত চালু করতে পারবেন। প্রথমবার অনলাইনে খুলুন।":"Add to your home screen for quick access. Open online once first.")+'</p>'+installControl+'</section><section class="setting-card"><h3>Data & Privacy</h3><p>'+(isBn()?"ব্যক্তিগত ট্র্যাকার ও সেটিংস আপনার ডিভাইসের ব্রাউজারে থাকে।":"Personal tracker and settings stay in this browser on your device.")+'</p><span class="pill">Local storage only</span></section></div><div style="margin-top:18px"><button class="primary-btn" id="save-settings">'+t("save")+'</button></div>';
+ '<div class="settings-grid"><section class="setting-card"><h3>'+t("language")+'</h3><p>বাংলা / English</p><div class="form-field"><select class="field" id="setting-lang" style="width:100%"><option value="bn">বাংলা</option><option value="en">English</option></select></div></section><section class="setting-card"><h3>'+t("startDate")+'</h3><p>'+t("startProvisional")+'</p><div class="form-field"><input class="field" type="date" id="setting-start" value="'+safeText(state.start)+'" style="width:100%"></div></section>'+calculationSettings+'<section class="setting-card"><h3>'+t("reminders")+'</h3><p>'+t("notificationNote")+'</p><button class="secondary-btn" id="enable-notifications">'+t("enableNotifications")+'</button><div class="form-field"><label>রিমাইন্ডার কত মিনিট আগে / Reminder lead time</label><select class="field" id="reminder-minutes" style="width:100%"><option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option><option value="30">30 min</option></select></div></section><section class="setting-card"><h3>'+t("offline")+'</h3><p>'+(isBn()?"হোম স্ক্রিনে যোগ করলে দ্রুত চালু করতে পারবেন। প্রথমবার অনলাইনে খুলুন।":"Add to your home screen for quick access. Open online once first.")+'</p>'+installControl+'</section><section class="setting-card"><h3>Data & Privacy</h3><p>'+(isBn()?"ব্যক্তিগত ট্র্যাকার ও সেটিংস আপনার ডিভাইসের ব্রাউজারে থাকে।":"Personal tracker and settings stay in this browser on your device.")+'</p><span class="pill">Local storage only</span></section></div><div style="margin-top:18px"><button class="primary-btn" id="save-settings">'+t("save")+'</button></div>';
 }
 function render(){
  updateLabels();setTheme();
@@ -440,7 +479,7 @@ function render(){
  if(state.page==="home"||state.page==="prayer"){loadPrayerTimes();if(state.times)renderPrayerRows()}
  if(state.page==="calendar")loadCalendar();
  if(state.page==="quran"&&!state.surahs)loadSurahs();else if(state.page==="quran"&&state.surahs){renderSurahList();loadSurah(state.surahNumber)}
- if(state.page==="settings"){$("#setting-lang").value=state.lang;populateCities();const reminder=$("#reminder-minutes");if(reminder)reminder.value=String(state.reminderMinutes||10)}
+ if(state.page==="settings"){$("#setting-lang").value=state.lang;$("#setting-method").value=String(state.calculationMethod);$("#setting-asr-school").value=String(state.asrSchool);populateCities();const reminder=$("#reminder-minutes");if(reminder)reminder.value=String(state.reminderMinutes||10)}
  if(state.liveTimer){clearInterval(state.liveTimer);state.liveTimer=null;}
  if(state.page==="home"){updateLiveCountdown();state.liveTimer=setInterval(()=>{if(state.prayerDate&&state.prayerDate!==currentDateKey()){state.times=null;state.nextDayTimes=null;state.prayerDate=null;loadPrayerTimes();}updateLiveCountdown();},1000);}
 }
@@ -454,7 +493,7 @@ async function loadQibla(){
  const requestId=++QIBLA_REQUEST_ID,requestedCity=state.city,c=CITIES[requestedCity]||CITIES.Dhaka;
  const initialDegree=$("#qibla-degree");if(initialDegree)initialDegree.textContent="…";
  try{
-  const response=await fetch("https://api.aladhan.com/v1/qibla/"+c.lat+"/"+c.lon);
+  const response=await fetchWithTimeout("https://api.aladhan.com/v1/qibla/"+c.lat+"/"+c.lon);
   if(!response.ok)throw new Error("Qibla API "+response.status);
   const json=await response.json();
   const direction=Number(json&&json.data&&json.data.direction);
@@ -475,9 +514,15 @@ async function loadQibla(){
 function changePage(page){state.page=page;render();$("#app").focus({preventScroll:true});window.scrollTo({top:0,behavior:"smooth"})}
 function saveSettings(){
  const lang=$("#setting-lang").value,start=$("#setting-start").value,reminderMinutes=Number($("#reminder-minutes")?.value||state.reminderMinutes||10);
- if(!start){toast("Select a date");return}
- state.lang=lang;state.start=start;state.reminderMinutes=reminderMinutes;state.times=null;state.nextDayTimes=null;state.prayerDate=null;state.calendarData={};
- localStorage.setItem("ramadan-lang",lang);localStorage.setItem("ramadan-division",state.division);localStorage.setItem("ramadan-city",state.city);localStorage.setItem("ramadan-start",start);localStorage.setItem("ramadan-reminder-minutes",String(reminderMinutes));render();toast(t("saved"));
+ const method=Number($("#setting-method")?.value),asrSchool=Number($("#setting-asr-school")?.value);
+ if(!start||!/^\d{4}-\d{2}-\d{2}$/.test(start)){toast(isBn()?"সঠিক তারিখ নির্বাচন করুন":"Select a valid date");return}
+ if(!PRAYER_METHODS.some(item=>item.value===method)||![0,1].includes(asrSchool)){toast(isBn()?"নামাজের হিসাবের পদ্ধতি সঠিক নয়":"Choose a valid prayer calculation setting");return}
+ state.lang=lang;state.start=start;state.reminderMinutes=reminderMinutes;state.calculationMethod=method;state.asrSchool=asrSchool;
+ invalidateLocationRequests();
+ state.times=null;state.nextDayTimes=null;state.nextDayAttemptAt=0;state.nextDayLoading=false;state.prayerDate=null;state.calendarData={};
+ localStorage.setItem("ramadan-lang",lang);localStorage.setItem("ramadan-division",state.division);localStorage.setItem("ramadan-city",state.city);localStorage.setItem("ramadan-start",start);localStorage.setItem("ramadan-reminder-minutes",String(reminderMinutes));
+ localStorage.setItem("ramadan-prayer-method",String(method));localStorage.setItem("ramadan-asr-school",String(asrSchool));
+ render();toast(t("saved"));
 }
 async function enableNotifications(){
  if(!("Notification" in window)){toast("Notifications are not supported in this browser");return}
@@ -535,7 +580,7 @@ document.addEventListener("keydown",e=>{
  if(!modal||modal.hidden)return;
  if(e.key==="Escape"){closeInstallModal();return;}
  if(e.key!=="Tab")return;
- const focusable=$("button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled])",modal).filter(el=>!el.hidden);
+ const focusable=Array.from(modal.querySelectorAll("button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled])")).filter(el=>!el.hidden);
  if(!focusable.length){e.preventDefault();return;}
  const first=focusable[0],last=focusable[focusable.length-1];
  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}

@@ -1,5 +1,12 @@
-const CACHE_NAME = "ramadan-2027-app-v15";
+const CACHE_NAME = "ramadan-2027-app-v16";
 const APP_SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./time-utils.js", "./manifest.json", "./icon.svg", "./pwa-192x192.png", "./pwa-512x512.png", "./pwa-maskable-512x512.png", "./apple-touch-icon.png", "./districts.json"];
+const offlineResponse = () => new Response("Offline: this item has not been saved on this device yet.", {
+  status: 503,
+  headers: {
+    "Content-Type": "text/plain; charset=utf-8",
+    "Cache-Control": "no-store"
+  }
+});
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
 });
@@ -25,7 +32,7 @@ self.addEventListener("fetch", event => {
           caches.open(CACHE_NAME).then(cache => cache.put(cacheKey, response.clone()));
         }
         return response;
-      }).catch(() => caches.match(cacheKey).then(cached => cached || caches.match("./index.html")))
+      }).catch(() => caches.match(cacheKey).then(cached => cached || (event.request.mode === "navigate" ? caches.match("./index.html") : offlineResponse())))
     );
     return;
   }
@@ -36,5 +43,5 @@ self.addEventListener("fetch", event => {
       caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
     }
     return response;
-  }).catch(() => caches.match("./index.html"))));
+  }).catch(() => event.request.mode === "navigate" ? caches.match("./index.html") : offlineResponse())));
 });

@@ -11,6 +11,7 @@ A mobile-first, bilingual (বাংলা / English) Ramadan companion for Bang
 
 - **Bangladesh coverage:** division-first selection for all 8 divisions and 64 districts.
 - **Prayer and fasting:** daily prayer times, a 30-day Ramadan calendar, Ramadan countdown, and live Fajr / Maghrib countdown.
+- **Prayer calculation preferences:** choose an AlAdhan calculation method and Shafi or Hanafi Asr convention; the previous Karachi / Hanafi defaults are preserved.
 - **Localized time display:** Bangla day periods and English AM/PM, with calculations kept on validated 24-hour API values.
 - **Quran:** Arabic text with Bangla or English translation, plus local caching of the Surah index and chapters previously opened online.
 - **Daily worship:** selected duas, digital Tasbih, a Zakat estimator, worship tracker, and Qibla direction.
@@ -41,6 +42,14 @@ python -m http.server 8000
 ```
 
 Then open <http://localhost:8000>. Opening `index.html` directly through a `file://` URL is not supported because JSON loading and service workers require an HTTP(S) origin.
+
+## Prayer-time calculation preferences
+
+Open Settings to choose an AlAdhan calculation method and the Asr convention (Shafi or Hanafi). The existing defaults remain University of Islamic Sciences, Karachi (method 1) and Hanafi (school 1), preserving the previous app behavior until a user changes them.
+
+The selected method and school are sent with daily and monthly AlAdhan requests and are included in browser cache keys. Changing either setting therefore never reuses times calculated using a different convention.
+
+These settings change calculated estimates only. They do not make AlAdhan output an official local timetable. Follow the published Islamic Foundation schedule and local mosque announcement when they differ. See the [AlAdhan API parameter reference](https://aladhan.com/prayer-times-api) for method and school definitions.
 
 ## Location and time behavior
 
@@ -78,11 +87,16 @@ Clearing site data in the browser will remove locally stored preferences and tra
 The hosted app is static and does not need an npm package installation. The optional local server, validators, and test suite use Node.js built-ins only.
 
 ```bash
-npm run dev       # start the local preview server
-npm run check     # JavaScript syntax checks
-npm run validate  # repository and PWA consistency checks
-npm test          # unit and HTTP server tests
-npm run ci        # run every quality check
+npm run dev          # start the local preview server
+npm run check        # JavaScript syntax checks
+npm run validate     # repository and PWA consistency checks
+npm test             # unit and HTTP server tests
+npm run test:browser # Chromium browser smoke tests
+npm run ci           # static checks and unit tests
+
+# One-time setup for local browser tests:
+npm install --no-save --package-lock=false playwright@1.66.1
+npx playwright install chromium
 ```
 
 The automated checks cover:
@@ -90,8 +104,10 @@ The automated checks cover:
 - JavaScript syntax and the Node.js development server.
 - District count, uniqueness, division membership, and coordinate bounds.
 - Prayer-time parsing, localized 12-hour formatting, and Bangladesh UTC+06:00 conversion.
+- Method-aware daily and monthly requests and cache isolation.
 - Install prompt accessibility, PWA manifest icons, service-worker cache entries, and asset-version consistency.
 - Local-server HTTP methods, response types, cache headers, health check, and path allowlisting.
+- Chromium browser coverage for settings persistence, method-aware prayer/calendar requests, district selection, language/theme, Tasbih, Qibla, install-dialog keyboard focus, mobile navigation, and online/offline status.
 
 GitHub Actions runs the quality suite on pushes and pull requests. GitHub Pages publishes the site from the repository's `main` branch; the GitHub-managed Pages build and deployment runs automatically when that branch changes.
 
